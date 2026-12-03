@@ -12,7 +12,7 @@ Pages: P1 Overview Performance, P2 Channel & Campaign Analysis, P3 Investment Pr
 | CPL, CPQL, CPM | Lower (CPM: check audience quality as well) |
 | CTR, Qualification Rate, QL-to-Opportunity Rate, Closed-Won Rate | Higher |
 | Pipeline Value, Pipeline per $, Attributed Revenue, Marketing ROI | Higher |
-| Marketing Spend | Neither: judge it by what it returns |
+| Marketing Spend | Lower, when pipeline holds: read it with Pipeline per $ (owner, 3 Dec) |
 For benchmarks against an average, word the change for the metric's direction:
 - **Higher-is-better:** "+20% = 20% above the channel average".
 - **Lower-is-better:** "−20% = 20% cheaper than the channel average".
@@ -72,7 +72,7 @@ Every KPI is better when higher and compared with LY, LQ or LM (Compare switch),
 - Where: P1 card
 - Means: What marketing spent on paid media and programmes.
 - Worked out: Add up paid media cost and ERP programme costs (events, email, content, partners, webinars)
-- How to read: Spend is neither good nor bad on its own; judge it by the pipeline and revenue it returns. Better when: Neither: judge it by what it returns.
+- How to read: Lower spend for the same results means marketing is working harder; read it with Pipeline per $, so a cut that also loses pipeline isn't mistaken for a win. Better when: Lower, when pipeline holds: read it with Pipeline per $.
 - Note: Spend is recorded per campaign only, so filters use campaign fields (channel, segment, region), never the customer account. Event spend books in the event month.
 
 ### Leads
@@ -222,92 +222,99 @@ Every KPI is better when higher and compared with LY, LQ or LM (Compare switch),
 
 ## How to read each page (Report Guide and KPI Guide)
 
+Every page has two guides in its header. The **Report Guide** explains the page's controls and charts. The **KPI Guide** explains each KPI on the page: what it means, how it is worked out and which direction is better. Both are image overlays (bookmarks) built by `docs/stage2/tools/build_overlays_b5.py`; this file is written from the same texts.
+
+### Main menu
+
+The landing page introduces the report; the guides no longer repeat it (B5m, 3 Dec 2026).
+
+- **Data:** DATA · JAN 2024 – NOV 2026 · SYNTHETIC
+- **Question:** How marketing investment turns into commercial impact. Campaigns, channels, leads, pipeline and revenue in one view: see what drives results, how efficiently the budget works, and where ROI can improve. Monitor: the year's results against marketing and commercial KPIs. Compare: which channels and campaigns return the most. Optimise: test budget shifts and their effect on ROI.
+- **Start exploring →** opens Overview Performance. **Ask the assistant ↗** opens the Insights Assistant in a new tab.
+- **Pages:** 01 Overview Performance; 02 Channel & Campaign Analysis; 03 Investment Projection, each with Explore →.
+- **Home button:** the house icon left of the tabs on every page returns to the menu.
+
 ### Overview Performance
 
 #### Report Guide
 
-**Intended use.** Are marketing results on track this year, and which channel groups drive them?
-
-2. **KPI cards.** Start here. Teal ▲▼ is better than the comparison, orange worse. Hover the line for each month.
-3. **Select metrics.** Pick the metric for the trend chart, the map and the credit heatmap.
-4. **Pipeline Value Funnel.** Find the stage that lost the most against LY. The circles show how many move on to the next stage.
-5. **Trend chart.** Check whether a gap to LY holds every month or comes from one. Judge direction in YoY; single months swing with events.
-6. **Channel group mix.** See which channel group carries the result. Hover a group for its channels.
-7. **Credit by attribution model.** Compare the columns. A channel strong in first touch opens deals; one strong in last touch closes them.
-8. **Map.** Pick a region to zoom in. The list ranks every country in view with its change.
+2. **KPI cards.** Teal ▲▼ = better than the comparison, orange = worse. Hover the line for each month.
+3. **Select metrics.** Sets the metric for the trend chart, the map and the credit heatmap.
+4. **Pipeline Value Funnel.** Find the stage that lost most vs LY. Hover a circle for its change.
+5. **Trend chart.** Check whether a gap to LY holds every month or comes from one.
+6. **Map.** Pick a region to zoom in. The list shows the top 10 countries in view.
+7. **Channel group mix.** Hover a slice for its value, pipeline per $1 and top channel.
+8. **Credit by attribution model.** Compare the columns: strong in first touch = opens journeys; strong in last touch = closes them.
 
 #### KPI Guide
 
-1. **Pipeline Value Funnel**
-   - *Counts:* Each stage in the period, on its own date: lead created, qualified, opportunity created, closed.
-   - *Conversion:* Cohorts old enough to convert: qualification on leads created Jan–Sep, opportunity on leads created Jan–Jul, win rate on deals closed.
-2. **Trend chart**
-   - *Dates:* SQLs by qualified date, pipeline by opportunity created date, spend by report or posting date, revenue by billing date.
-   - *Benchmarks:* Grey bar = same period LY. Dashed line = average of the months shown.
-   - *Caveat:* Q4 2026 holds Oct–Nov only. Revenue ramps up through 2024 because the history starts with no deals in flight, so 2025 growth on LY is overstated.
-3. **Channel group mix**
-   - *Share:* Group total ÷ all groups, linear credit for qualified leads, pipeline and revenue.
-   - *Labels:* Each slice is labelled with its group and share. Hover a slice for its value, pipeline per $1 spent and top channel. Event spend books in the event month.
-4. **Credit by attribution model**
-   - *First touch:* All credit to the campaign that brought the contact in.
-   - *Last touch:* All credit to the last campaign before the opportunity (before qualification, for SQLs).
-   - *Linear:* Credit split equally across every touch.
-   - *Cell:* Channel credit ÷ column total. Pipeline per $ = credited pipeline ÷ channel spend. Spend is not split by a model, so its columns match.
-   - *Totals:* Each lead or deal carries one credit under every model, so column totals match. Leads with no marketing touch are left out. Credit shows contribution, not cause.
-5. **Map**
-   - *Country:* The customer account's billing country.
-   - *Spend:* No customer country: shaded by campaign region. Global campaigns sit in Others, listed but not mapped.
+2. **Pipeline Value Funnel**
+   - *Counts:* Each stage on its own date in the period.
+   - *Rates:* Only leads old enough to move on: qualified from leads created Jan–Sep, opportunity from Jan–Jul.
+   - *Circles:* The step's rate; its change vs LY is in points.
+3. **Trend chart**
+   - *Dates:* Leads by qualified date, pipeline by created date, spend by spend date, revenue by invoice date.
+   - *Benchmarks:* Grey bar = LY. Dashed line = average of the months shown.
+   - *Caveat:* 2024 revenue starts low (no open deals in Jan 2024), so 2025 growth looks high. Q4 2026 = Oct–Nov.
+4. **Map**
+   - *Country:* The customer's billing country.
+   - *Spend:* Shaded by campaign region; global campaigns sit in Others, not mapped.
+5. **Channel group mix**
+   - *Share:* The group's share of the selected metric (pipeline for Pipeline per $), linear credit.
+   - *Events:* Trade-show costs count in the month of the show.
+6. **Credit by attribution model**
+   - *First touch:* All credit to the first campaign.
+   - *Last touch:* All credit to the last campaign before the opportunity.
+   - *Linear:* Credit split equally across touches.
+   - *Cell:* Share of the column; each column adds up to 100%.
+   - *Totals:* The same under every model. Credit shows contribution, not cause.
 
 ### Channel & Campaign Analysis
 
 #### Report Guide
 
-**Intended use.** Which channels and campaigns turn spend into qualified leads and pipeline most efficiently, and where should budget be tested?
-
-2. **KPI cards.** Read cost (CPL, CPQL) and lead quality first, then return (Pipeline per $, Marketing ROI). For CPL and CPQL lower is better.
-3. **Lead flow and paid media.** All channels: hover a channel to follow its qualified leads to won, lost or open. Paid media: find the stage where a platform loses volume; Rates shows the conversion at each step.
-4. **Efficiency map.** Top left: cheap qualified leads that turn into pipeline, so test more budget. Bottom right: review the mix. Campaign region in Filters narrows the bubbles to one region.
-5. **Channel table.** Select a channel to list its campaigns. The Regional tab shows the same columns by campaign region. The CPQL line shows whether a channel is getting cheaper or dearer.
-6. **Campaigns.** Pick Rank by, then Top 5 or Bottom 5, to find the campaigns to scale or fix.
+2. **KPI cards.** Read cost (CPL, CPQL) and lead quality first, then return (Pipeline per $, Marketing ROI).
+3. **Lead flow and paid media.** All channels: hover a channel or ribbon to follow its qualified leads to won, lost or open. Paid media: find the stage where a platform loses volume.
+4. **Efficiency map.** Left = cheaper qualified leads; up = more pipeline per $1. Top left: try more budget. Bottom right: check targeting or cut.
+5. **Channel table.** Select a channel to list its campaigns. Regional shows the same columns by campaign region.
+6. **Campaigns.** Pick Rank by, then Top 5 or Bottom 5, to find campaigns to scale or fix.
 
 #### KPI Guide
 
-1. **Lead flow and paid media**
-   - *All channels:* Qualified leads of the period by source channel, followed to today's outcome. Unattributed leads left out; no attribution model.
-   - *Paid media:* Google Ads and LinkedIn Ads: Paid Search, Paid Social, Display. Leads by created date, qualified leads by qualified date.
-   - *Rates:* CPM = spend ÷ impressions × 1,000. CTR = clicks ÷ impressions. Click-to-lead = leads ÷ clicks. CPL and CPQL as on the cards.
-   - *Change:* Rates in points; counts and costs in %. Dashed marker = comparison period.
-2. **Efficiency map**
-   - *Axes:* Across: CPQL. Up: Pipeline per $. Bubble size: spend. Dashed lines: all channels.
-   - *Region:* Campaign region of the spend. There is no city level.
-3. **Channel table**
-   - *Attribution:* Every figure uses linear attribution.
-   - *CPQL over month:* 3-month rolling CPQL, 12 months to the end of the period. Each row on its own scale.
-   - *Closed-Won Rate:* Deals won ÷ deals closed in the period, by the row's source campaigns; – under 5 closed deals.
-   - *Cost per closed-won deal:* Spend ÷ attributed closed-won deals (row hover).
-4. **Campaigns**
-   - *vs Channel AVG:* Campaign value ÷ the selected channel's average − 1.
-   - *Left out:* Qualification Rate under 20 leads (leads created Jan–Sep); Closed-Won Rate under 5 closed deals; QL-to-Opp. Rate under 10 eligible leads; campaigns without spend.
+2. **Lead flow and paid media**
+   - *All channels:* Qualified leads by source channel, followed to today's outcome. Leads with no marketing touch are left out.
+   - *Paid media:* Google Ads and LinkedIn Ads: Paid Search, Paid Social, Display.
+   - *Rates:* CPM = spend per 1,000 impressions. CTR = clicks ÷ impressions. Click-to-lead = leads ÷ clicks.
+   - *Change:* Rates in points, counts and costs in %. Dashed marker = LY.
+3. **Efficiency map**
+   - *Axes:* Across: CPQL. Up: Pipeline per $. Size: spend. Dashed lines: all channels.
+   - *Region:* Campaign region of the spend.
+4. **Channel table**
+   - *Attribution:* Pipeline, revenue, ROI and Pipeline per $ follow the model in Filters (Linear by default).
+   - *CPQL over month:* 3-month average, last 12 months. Teal dot = cheapest, orange = dearest. Each line has its own scale.
+   - *Closed-Won Rate:* Won ÷ finished deals in the period; "–" under 5 finished. Higher is better.
+   - *Cost per closed-won deal:* Spend ÷ attributed closed-won deals (hover a row).
+5. **Campaigns**
+   - *vs Channel AVG:* Against the channel's average campaign: +20% = 20% better (Pipeline per $, ROI, rates); −20% = 20% cheaper (CPL, CPQL). Teal = better, orange = worse.
+   - *Left out:* Under 20 leads, 5 finished deals or 10 eligible qualified leads, or no spend.
 
 ### Investment Projection
 
 #### Report Guide
 
-**Intended use.** What happens to qualified leads and pipeline if budget moves between channels, or cost per lead and lead quality improve?
-
-1. **Budget reallocation.** Shift budget between channels at the same total. Results show once the plan adds up to 100%.
-2. **Lead cost and lead quality.** Add the upside from a lower cost per lead or better lead quality, or reverse them to test the downside.
-3. **Outputs.** Read the change in qualified leads, pipeline and revenue against the YTD actual. Reset returns to the baseline.
-4. **From → to.** See which channels gain or lose budget, and what each change does to their leads and pipeline.
+1. **Budget reallocation.** Moves budget between channels at the same total. Results show once the plan adds up to 100%.
+2. **Lead cost and lead quality.** Assumptions, not history: test an upside or a downside.
+3. **Outputs.** Change in qualified leads, pipeline and revenue vs the YTD actual: estimates, not a forecast. Reset returns to the baseline.
+4. **From → to.** Which channels gain or lose budget, and what that does to their leads and pipeline.
 
 #### KPI Guide
 
-1. **Budget reallocation**
-   - *Basis:* Jan–Nov 2026 YTD spend and rates of the chosen region, whatever the Compare setting.
-   - *Total:* Fixed; a slider stops at 100%, and outputs wait until the shares add up to 100%.
-2. **Lead cost and lead quality**
-   - *Cost per lead:* Assumed change in leads per $ on every channel's budget, set by the planner; 0% = YTD rates. +10% leads per $ = CPL −9%.
-   - *Lead quality:* Shifts the qualification rate of every lead.
-3. **From → to**
-   - *Money moved:* Earns or loses the channel's average yield.
-   - *Effects:* Include the cost-per-lead improvement; the lead-quality shift is left out of per-channel effects.
+2. **Budget reallocation**
+   - *Basis:* Jan–Nov 2026 spend and results for the region you pick.
+   - *Total:* Fixed; the shares must add up to 100%.
+3. **Lead cost and lead quality**
+   - *Cost per lead:* +10% = 10% more leads per $1, so a lead costs about 9% less.
+   - *Lead quality:* Raises or lowers every channel's qualification rate, in points.
+4. **From → to**
+   - *Money moved:* Each $1 earns what that channel's $1 earns today.
+   - *Effects:* Include the cost-per-lead slider, not the lead-quality slider.

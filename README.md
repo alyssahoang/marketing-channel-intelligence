@@ -82,7 +82,7 @@ A main menu introduces the report and links to the Insights Assistant; three pag
 |---|---|
 | Which channels earn credit for leads and revenue? | Overview Performance: channel group mix and credit by attribution model; the attribution switch on the other pages |
 | Which channels turn spend into pipeline most efficiently? | Channel & Campaign Analysis: efficiency cards, efficiency matrix, channel table and top and bottom campaigns |
-| Where should the next budget dollar go? | Investment Projection: the scenario planner, with the efficiency matrix as the starting point |
+| How should we reallocate the budget across channels? | Investment Projection: the scenario planner, with the efficiency matrix as the starting point |
 
 ## How we know the numbers are right
 

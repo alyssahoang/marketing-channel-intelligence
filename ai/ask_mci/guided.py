@@ -335,7 +335,7 @@ TOPICS: list[tuple[str, str, tuple[str, ...]]] = [
     ("Overall results", "Are we ahead of last year?", ("P1.1", "P1.2", "P1.5")),
     ("Credit by channel", "Which channel takes credit for leads and revenue?", ("P1.3", "P1.4", "P2.4")),
     ("Channel efficiency", "Which channels turn spend into pipeline?", ("P3.2", "P2.3", "P2.5", "P2.2")),
-    ("Budget planning", "Where should the next dollar go?", ("P2.1", "P3.1")),
+    ("Budget planning", "How should we reallocate the budget?", ("P2.1", "P3.1")),
     ("How to read the report", "What a figure means and how it is worked out", ("E.1", "E.2", "E.3", "E.4", "E.5")),
 ]
 
