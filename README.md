@@ -9,7 +9,7 @@
 
 ![Walkthrough of the Power BI report](docs/images/walkthrough.gif)
 
-**[View the live report](#live-demo)** (link to follow) · **[Ask the Insights Assistant](https://mci-ask.vercel.app)** · **[KPI dictionary (Excel)](docs/kpi_dictionary.xlsx)**
+**[View the live report](https://app.fabric.microsoft.com/view?r=eyJrIjoiN2Y3ZDY2ZjEtZmM3MS00NGYzLTkwOGUtOTZiYjJjNGZiNmM0IiwidCI6IjYwNGJiNDE0LTgyYmItNDk5ZS1iMWRkLWNmYTNiYWZkM2E1YyIsImMiOjEwfQ%3D%3D)** · **[Ask the Insights Assistant](https://mci-ask.vercel.app)** · **[KPI dictionary (Excel)](docs/kpi_dictionary.xlsx)**
 
 > **All data is synthetic.** A seeded Python generator (`src/generate_sources.py`, seed 42) simulates a B2B life sciences and diagnostics business. No record comes from a real company. The business taxonomy (Life Sciences and Diagnostics segments, four business lines, Americas, Europe and Asia) is inspired by Revvity's public FY2025 10-K, which supplies structure and rough proportions only ([business context](docs/business_context.md)).
 
@@ -98,7 +98,7 @@ Three pages, each built for one question.
 
 ## Live demo
 
-- **Power BI report (Publish to web):** *link to follow*
+- **Power BI report (Publish to web):** https://app.fabric.microsoft.com/view?r=eyJrIjoiN2Y3ZDY2ZjEtZmM3MS00NGYzLTkwOGUtOTZiYjJjNGZiNmM0IiwidCI6IjYwNGJiNDE0LTgyYmItNDk5ZS1iMWRkLWNmYTNiYWZkM2E1YyIsImMiOjEwfQ%3D%3D
 - **Insights Assistant:** https://mci-ask.vercel.app
 
 ## Run it yourself
