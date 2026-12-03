@@ -1,0 +1,18 @@
+# Upload only api/, ask_mci/ (with ask_mci/knowledge.md), data/, vercel.json, requirements.txt and .python-version.
+.venv
+venv
+**/__pycache__
+**/*.pyc
+logs
+**/logs
+tests
+**/tests
+*.md
+**/*.md
+# B8u: the report knowledge the system prompt carries is runtime data, not docs
+!ask_mci/knowledge.md
+ask_mci.local.json
+**/ask_mci.local.json
+.env
+.env.*
+*.log

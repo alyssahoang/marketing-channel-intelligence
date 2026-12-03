@@ -1,0 +1,30 @@
+/// Select metrics buttons on Page 1 (disconnected); drives [Selected Metric ...] measures.
+table Metric
+	lineageTag: e25742dc-3f4d-4606-8248-3dc015096155
+
+	column Metric
+		dataType: string
+		lineageTag: f263cf09-3bbc-4624-8411-19b310376ef3
+		summarizeBy: none
+		sourceColumn: [Metric]
+		sortByColumn: 'Metric Sort'
+
+	column 'Metric Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 74f9eee5-d59e-428b-afc6-0b901ab9f103
+		summarizeBy: none
+		sourceColumn: [Metric Sort]
+
+	column 'Metric Key'
+		dataType: string
+		isHidden
+		lineageTag: 9771b305-08e4-44f5-be23-3b8de1f55d69
+		summarizeBy: none
+		sourceColumn: [Metric Key]
+
+	partition Metric = calculated
+		mode: import
+		source = DATATABLE("Metric", STRING, "Metric Sort", INTEGER, "Metric Key", STRING, {{"Pipeline Value", 1, "pipe"}, {"Pipeline per $", 2, "ppd"}, {"All Qualified Leads", 3, "ql"}, {"Attributed Revenue", 4, "rev"}, {"Marketing Spend", 5, "spend"}})
+

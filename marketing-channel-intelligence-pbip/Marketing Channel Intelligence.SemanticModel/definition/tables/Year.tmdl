@@ -1,0 +1,15 @@
+/// Year buttons (disconnected). 2026 is year to date Jan-Nov.
+table Year
+	lineageTag: 59a1976d-a85c-4142-9d49-eb520067b1b8
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a031596-6064-4499-aabe-2dba674f48a7
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	partition Year = calculated
+		mode: import
+		source = DATATABLE("Year", INTEGER, {{2024}, {2025}, {2026}})
+

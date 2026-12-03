@@ -1,0 +1,23 @@
+/// Region buttons on the Page 1 map (disconnected); read by [Selected Map Region].
+table 'Map Region'
+	lineageTag: 3746d3c8-d04e-536d-bae5-a15d0e9d7898
+
+	column Region
+		dataType: string
+		lineageTag: bc7b2c9c-3c39-56e6-812e-27182512a9ab
+		summarizeBy: none
+		sourceColumn: [Region]
+		sortByColumn: 'Region Sort'
+
+	column 'Region Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e187847c-325d-5969-9fdc-5a31118c7b9e
+		summarizeBy: none
+		sourceColumn: [Region Sort]
+
+	partition 'Map Region' = calculated
+		mode: import
+		source = DATATABLE("Region", STRING, "Region Sort", INTEGER, {{"All regions", 1}, {"Americas", 2}, {"Europe", 3}, {"Asia", 4}})
+

@@ -1,0 +1,83 @@
+/// ERP billing line (net USD), by billing date.
+table Fact_Revenue
+	lineageTag: debdf535-0f88-4b48-9dda-ab13dae7d6c3
+
+	column 'Billing Document'
+		dataType: string
+		lineageTag: 01d77bae-4eef-46ba-a009-94cf00d38236
+		summarizeBy: none
+		sourceColumn: Billing Document
+
+	column 'Billing Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: ea819ff3-09e0-4c75-b889-916b272c58f9
+		summarizeBy: none
+		sourceColumn: Billing Date
+
+	column 'Account Key'
+		dataType: string
+		isHidden
+		lineageTag: 3522b5a3-cd18-4b7a-ad95-193ad9d68d9e
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	column 'Opportunity Key'
+		dataType: string
+		isHidden
+		lineageTag: 5af28231-0c23-488a-b687-279984441025
+		summarizeBy: none
+		sourceColumn: Opportunity Key
+
+	/// Source campaign of the billed opportunity; blank for billing without an opportunity
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: 855bcd13-9fa7-441d-8eec-6d3b2283cc7f
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	column 'Revenue Business Segment'
+		dataType: string
+		lineageTag: 3f0af3fc-46cb-4ebc-b5d9-67812fa30e48
+		summarizeBy: none
+		sourceColumn: Revenue Business Segment
+
+	column 'Revenue Business Line'
+		dataType: string
+		lineageTag: 8ee84c6a-33fc-4e24-bead-ef41fbbc8e6b
+		summarizeBy: none
+		sourceColumn: Revenue Business Line
+
+	column 'Revenue Product Category'
+		dataType: string
+		lineageTag: a32f8e7a-681c-45b9-a89c-46e1d98049e7
+		summarizeBy: none
+		sourceColumn: Revenue Product Category
+
+	column 'Material Group'
+		dataType: string
+		lineageTag: a5bee3bf-35bb-441e-a389-3abc4b131a22
+		summarizeBy: none
+		sourceColumn: Material Group
+
+	column 'Net Revenue'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: f9022550-aa1e-4a75-8630-a5631b35fb02
+		summarizeBy: none
+		sourceColumn: Net Revenue
+
+	partition Fact_Revenue = m
+		mode: import
+		source =
+				let
+				    Source = #"Stg Revenue",
+				    Opportunities = Table.SelectColumns(#"Stg Opportunity", {"opportunity_id", "source_campaign_id"}),
+				    #"Merged source campaign" = Table.NestedJoin(Source, {"opportunity_id"}, Opportunities, {"opportunity_id"}, "Opp", JoinKind.LeftOuter),
+				    #"Expanded source campaign" = Table.ExpandTableColumn(#"Merged source campaign", "Opp", {"source_campaign_id"}, {"Campaign Key"}),
+				    #"Changed document type" = Table.TransformColumnTypes(#"Expanded source campaign", {{"billing_document", type text}}),
+				    #"Renamed columns" = Table.RenameColumns(#"Changed document type", {{"billing_document", "Billing Document"}, {"billing_date", "Billing Date"}, {"account_id", "Account Key"}, {"opportunity_id", "Opportunity Key"}, {"business_segment", "Revenue Business Segment"}, {"business_line", "Revenue Business Line"}, {"product_category", "Revenue Product Category"}, {"material_group", "Material Group"}, {"net_usd", "Net Revenue"}})
+				in
+				    #"Renamed columns"
+

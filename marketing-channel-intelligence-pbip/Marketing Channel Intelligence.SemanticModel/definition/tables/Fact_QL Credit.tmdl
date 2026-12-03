@@ -1,0 +1,74 @@
+/// Sales-qualified lead credit by attribution model: the lead's marketing touches up to its qualified date; First touch and Last touch take 1, Linear splits 1 equally per touch. Precomputed in Power Query from fact_touch.
+table 'Fact_QL Credit'
+	lineageTag: 8d29bb8b-5fe5-4a84-af8f-728b85f41c42
+
+	column 'Lead Key'
+		dataType: string
+		isHidden
+		lineageTag: 85c9acc1-2a0b-4697-b53b-361c1fc9cd78
+		summarizeBy: none
+		sourceColumn: Lead Key
+
+	column 'Account Key'
+		dataType: string
+		isHidden
+		lineageTag: a4c9b6fe-79e3-4b75-baec-ec976247a1b8
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: 69017f8f-3261-4bc2-b426-00ea3d08ca8f
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	column 'Attribution Model'
+		dataType: string
+		isHidden
+		lineageTag: dbd09dd8-6322-458d-93ac-23a97b6bbb1d
+		summarizeBy: none
+		sourceColumn: Attribution Model
+
+	column 'Qualified Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: d6019c49-0d1c-4d87-a42f-38a9f7eb36e2
+		summarizeBy: none
+		sourceColumn: Qualified Date
+
+	column Credit
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 22d18120-3b76-4e24-9dee-741ddb4280ff
+		summarizeBy: none
+		sourceColumn: Credit
+
+	partition 'Fact_QL Credit' = m
+		mode: import
+		source =
+				let
+				    Touches = Table.SelectColumns(#"Stg Touch", {"touch_id", "lead_id", "campaign_id", "touch_date"}),
+				    #"Kept marketing campaign touches" = Table.SelectRows(Touches, each [campaign_id] <> "UNATTRIBUTED"),
+				    QualifiedLeads = Table.SelectRows(Table.SelectColumns(#"Stg Lead", {"lead_id", "account_id", "qualified_date"}), each [qualified_date] <> null),
+				    #"Joined qualified leads" = Table.NestedJoin(#"Kept marketing campaign touches", {"lead_id"}, QualifiedLeads, {"lead_id"}, "Lead", JoinKind.Inner),
+				    #"Expanded lead" = Table.ExpandTableColumn(#"Joined qualified leads", "Lead", {"account_id", "qualified_date"}),
+				    #"Kept touches up to qualification" = Table.SelectRows(#"Expanded lead", each [touch_date] <= [qualified_date]),
+				    #"Grouped touches by lead" = Table.Group(#"Kept touches up to qualification", {"lead_id", "account_id", "qualified_date"}, {{"Touches", each Table.Sort(_, {{"touch_date", Order.Ascending}, {"touch_id", Order.Ascending}}), type table}}),
+				    #"Built credit per model" = Table.AddColumn(#"Grouped touches by lead", "Credits", each
+				        let
+				            t = [Touches],
+				            n = Table.RowCount(t),
+				            linear = Table.Group(t, {"campaign_id"}, {{"credit", each Table.RowCount(_) / n, type number}}),
+				            linearRows = Table.AddColumn(linear, "attribution_model", each "Linear", type text),
+				            firstRow = #table(type table [campaign_id = text, credit = number, attribution_model = text], {{t{0}[campaign_id], 1, "First Touch"}}),
+				            lastRow = #table(type table [campaign_id = text, credit = number, attribution_model = text], {{List.Last(t[campaign_id]), 1, "Last Touch"}})
+				        in
+				            Table.Combine({Table.SelectColumns(linearRows, {"campaign_id", "credit", "attribution_model"}), firstRow, lastRow})),
+				    #"Removed touch lists" = Table.RemoveColumns(#"Built credit per model", {"Touches"}),
+				    #"Expanded credits" = Table.ExpandTableColumn(#"Removed touch lists", "Credits", {"campaign_id", "attribution_model", "credit"}),
+				    #"Changed types" = Table.TransformColumnTypes(#"Expanded credits", {{"campaign_id", type text}, {"attribution_model", type text}, {"credit", type number}, {"qualified_date", type date}}),
+				    #"Renamed columns" = Table.RenameColumns(#"Changed types", {{"lead_id", "Lead Key"}, {"account_id", "Account Key"}, {"campaign_id", "Campaign Key"}, {"attribution_model", "Attribution Model"}, {"qualified_date", "Qualified Date"}, {"credit", "Credit"}})
+				in
+				    #"Renamed columns"
+

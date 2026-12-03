@@ -1,0 +1,314 @@
+{
+  "spend_usd": 4589793.64,
+  "leads": 29897,
+  "qualified_leads": 5150,
+  "opportunities": 3497,
+  "won_opportunities": 922,
+  "pipeline_usd": 222698327.99,
+  "billed_revenue_usd": 54886690.57,
+  "attributed_revenue_usd": 54055823.39,
+  "billed_revenue_by_business_line": {
+    "Immunodiagnostics": 13175940.66,
+    "Life Sciences Solutions": 22543919.82,
+    "Reproductive Health": 14209816.8,
+    "Software": 4957013.29
+  },
+  "by_model_and_channel": {
+    "First Touch": {
+      "Display": {
+        "pipeline_usd": 2238979.45,
+        "revenue_usd": 578703.0,
+        "won_opps": 21.0
+      },
+      "Email Nurture": {
+        "pipeline_usd": 8689934.43,
+        "revenue_usd": 1826708.28,
+        "won_opps": 59.0
+      },
+      "Organic & Content": {
+        "pipeline_usd": 8181259.49,
+        "revenue_usd": 1589771.52,
+        "won_opps": 46.0
+      },
+      "Paid Search": {
+        "pipeline_usd": 12043659.61,
+        "revenue_usd": 2284990.55,
+        "won_opps": 59.0
+      },
+      "Paid Social": {
+        "pipeline_usd": 1285913.47,
+        "revenue_usd": 282777.4,
+        "won_opps": 12.0
+      },
+      "Partner Referral": {
+        "pipeline_usd": 22397155.41,
+        "revenue_usd": 4651791.24,
+        "won_opps": 101.0
+      },
+      "Trade Shows & Events": {
+        "pipeline_usd": 58063665.93,
+        "revenue_usd": 15146185.03,
+        "won_opps": 140.0
+      },
+      "Unattributed": {
+        "pipeline_usd": 92104200.13,
+        "revenue_usd": 22868175.67,
+        "won_opps": 388.0
+      },
+      "Webinars": {
+        "pipeline_usd": 17693560.07,
+        "revenue_usd": 4826720.69,
+        "won_opps": 96.0
+      }
+    },
+    "Last Touch": {
+      "Display": {
+        "pipeline_usd": 8517430.45,
+        "revenue_usd": 1652902.42,
+        "won_opps": 34.0
+      },
+      "Email Nurture": {
+        "pipeline_usd": 16337993.16,
+        "revenue_usd": 4354054.1,
+        "won_opps": 82.0
+      },
+      "Organic & Content": {
+        "pipeline_usd": 15380668.96,
+        "revenue_usd": 3096385.17,
+        "won_opps": 70.0
+      },
+      "Paid Search": {
+        "pipeline_usd": 13211466.14,
+        "revenue_usd": 2844129.62,
+        "won_opps": 64.0
+      },
+      "Paid Social": {
+        "pipeline_usd": 3548761.2,
+        "revenue_usd": 1289139.72,
+        "won_opps": 23.0
+      },
+      "Partner Referral": {
+        "pipeline_usd": 14821293.58,
+        "revenue_usd": 2976986.39,
+        "won_opps": 71.0
+      },
+      "Trade Shows & Events": {
+        "pipeline_usd": 36308504.57,
+        "revenue_usd": 9588696.27,
+        "won_opps": 90.0
+      },
+      "Unattributed": {
+        "pipeline_usd": 92104200.13,
+        "revenue_usd": 22868175.67,
+        "won_opps": 388.0
+      },
+      "Webinars": {
+        "pipeline_usd": 22468009.81,
+        "revenue_usd": 5385354.02,
+        "won_opps": 100.0
+      }
+    },
+    "Linear": {
+      "Display": {
+        "pipeline_usd": 5384861.88,
+        "revenue_usd": 1135822.81,
+        "won_opps": 27.25
+      },
+      "Email Nurture": {
+        "pipeline_usd": 12892891.63,
+        "revenue_usd": 3139779.41,
+        "won_opps": 70.75
+      },
+      "Organic & Content": {
+        "pipeline_usd": 11952457.07,
+        "revenue_usd": 2445588.07,
+        "won_opps": 59.0
+      },
+      "Paid Search": {
+        "pipeline_usd": 12692834.28,
+        "revenue_usd": 2610737.13,
+        "won_opps": 62.75
+      },
+      "Paid Social": {
+        "pipeline_usd": 2526004.11,
+        "revenue_usd": 695843.94,
+        "won_opps": 16.417
+      },
+      "Partner Referral": {
+        "pipeline_usd": 18273329.64,
+        "revenue_usd": 3748891.68,
+        "won_opps": 85.333
+      },
+      "Trade Shows & Events": {
+        "pipeline_usd": 46647292.31,
+        "revenue_usd": 12295163.66,
+        "won_opps": 114.417
+      },
+      "Unattributed": {
+        "pipeline_usd": 92104200.13,
+        "revenue_usd": 22868175.67,
+        "won_opps": 388.0
+      },
+      "Webinars": {
+        "pipeline_usd": 20224456.95,
+        "revenue_usd": 5115821.02,
+        "won_opps": 98.083
+      }
+    }
+  },
+  "by_period": {
+    "2024": {
+      "spend_usd": 1556443.71,
+      "leads": 10375,
+      "qualified_leads": 1724,
+      "opportunities": 1188,
+      "pipeline_usd": 78855980.33,
+      "won_opportunities": 231,
+      "billed_revenue_usd": 12432348.69
+    },
+    "2025": {
+      "spend_usd": 1503033.74,
+      "leads": 9880,
+      "qualified_leads": 1765,
+      "opportunities": 1212,
+      "pipeline_usd": 73651548.54,
+      "won_opportunities": 374,
+      "billed_revenue_usd": 22537570.94
+    },
+    "2024 YTD": {
+      "spend_usd": 1459360.34,
+      "leads": 9546,
+      "qualified_leads": 1591,
+      "opportunities": 1081,
+      "pipeline_usd": 73032148.73,
+      "won_opportunities": 203,
+      "billed_revenue_usd": 10146043.51
+    },
+    "2025 YTD": {
+      "spend_usd": 1421260.87,
+      "leads": 9191,
+      "qualified_leads": 1652,
+      "opportunities": 1111,
+      "pipeline_usd": 67201424.98,
+      "won_opportunities": 343,
+      "billed_revenue_usd": 20552072.95
+    },
+    "2026 YTD": {
+      "spend_usd": 1382961.25,
+      "leads": 8873,
+      "qualified_leads": 1626,
+      "opportunities": 1059,
+      "pipeline_usd": 67971860.54,
+      "won_opportunities": 317,
+      "billed_revenue_usd": 19916770.93
+    },
+    "2024 Q1": {
+      "spend_usd": 418522.91,
+      "leads": 2607,
+      "qualified_leads": 436,
+      "opportunities": 271,
+      "pipeline_usd": 19190406.44,
+      "won_opportunities": 7,
+      "billed_revenue_usd": 113645.21
+    },
+    "2024 Q2": {
+      "spend_usd": 377774.43,
+      "leads": 2937,
+      "qualified_leads": 424,
+      "opportunities": 295,
+      "pipeline_usd": 18024642.37,
+      "won_opportunities": 52,
+      "billed_revenue_usd": 2404261.75
+    },
+    "2024 Q3": {
+      "spend_usd": 314873.9,
+      "leads": 2107,
+      "qualified_leads": 407,
+      "opportunities": 310,
+      "pipeline_usd": 25023957.48,
+      "won_opportunities": 88,
+      "billed_revenue_usd": 4725651.01
+    },
+    "2024 Q4": {
+      "spend_usd": 445272.47,
+      "leads": 2724,
+      "qualified_leads": 457,
+      "opportunities": 312,
+      "pipeline_usd": 16616974.04,
+      "won_opportunities": 84,
+      "billed_revenue_usd": 5188790.71
+    },
+    "2025 Q1": {
+      "spend_usd": 425070.57,
+      "leads": 2518,
+      "qualified_leads": 480,
+      "opportunities": 314,
+      "pipeline_usd": 19073983.74,
+      "won_opportunities": 104,
+      "billed_revenue_usd": 6642224.87
+    },
+    "2025 Q2": {
+      "spend_usd": 440184.01,
+      "leads": 2742,
+      "qualified_leads": 490,
+      "opportunities": 287,
+      "pipeline_usd": 15417134.14,
+      "won_opportunities": 83,
+      "billed_revenue_usd": 4684695.33
+    },
+    "2025 Q3": {
+      "spend_usd": 312456.83,
+      "leads": 2489,
+      "qualified_leads": 350,
+      "opportunities": 299,
+      "pipeline_usd": 21208992.61,
+      "won_opportunities": 93,
+      "billed_revenue_usd": 5658887.23
+    },
+    "2025 Q4": {
+      "spend_usd": 325322.33,
+      "leads": 2131,
+      "qualified_leads": 445,
+      "opportunities": 312,
+      "pipeline_usd": 17951438.06,
+      "won_opportunities": 94,
+      "billed_revenue_usd": 5551763.51
+    },
+    "2026 Q1": {
+      "spend_usd": 385421.83,
+      "leads": 2324,
+      "qualified_leads": 441,
+      "opportunities": 263,
+      "pipeline_usd": 18135562.99,
+      "won_opportunities": 92,
+      "billed_revenue_usd": 5636178.74
+    },
+    "2026 Q2": {
+      "spend_usd": 366856.04,
+      "leads": 2569,
+      "qualified_leads": 455,
+      "opportunities": 289,
+      "pipeline_usd": 18167113.52,
+      "won_opportunities": 82,
+      "billed_revenue_usd": 5395285.65
+    },
+    "2026 Q3": {
+      "spend_usd": 405058.82,
+      "leads": 2400,
+      "qualified_leads": 401,
+      "opportunities": 292,
+      "pipeline_usd": 18557933.85,
+      "won_opportunities": 86,
+      "billed_revenue_usd": 6187762.91
+    },
+    "2026 Q4": {
+      "spend_usd": 225624.56,
+      "leads": 1580,
+      "qualified_leads": 329,
+      "opportunities": 215,
+      "pipeline_usd": 13111250.18,
+      "won_opportunities": 57,
+      "billed_revenue_usd": 2697543.62
+    }
+  }
+}

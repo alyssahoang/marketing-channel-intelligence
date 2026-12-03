@@ -1,0 +1,30 @@
+/// Rank by picker of the Page 2 campaign panel (disconnected).
+table 'Rank By'
+	lineageTag: 61d35568-ec9d-4d97-86d8-92561ddbfe2c
+
+	column 'Rank By'
+		dataType: string
+		lineageTag: ce4e6eea-065e-43c4-a638-4af829bc9616
+		summarizeBy: none
+		sourceColumn: [Rank By]
+		sortByColumn: 'Rank By Sort'
+
+	column 'Rank By Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6981d49c-5709-41d3-9fd2-5615fe2d05e8
+		summarizeBy: none
+		sourceColumn: [Rank By Sort]
+
+	column 'Rank Key'
+		dataType: string
+		isHidden
+		lineageTag: 4783c824-97bf-49f7-b098-e14368b95780
+		summarizeBy: none
+		sourceColumn: [Rank Key]
+
+	partition 'Rank By' = calculated
+		mode: import
+		source = DATATABLE("Rank By", STRING, "Rank By Sort", INTEGER, "Rank Key", STRING, {{"Pipeline per $", 1, "ppd"}, {"Marketing ROI", 2, "romi"}, {"Attributed Pipeline", 3, "pipe"}, {"Qualification Rate", 4, "q"}, {"QL-to-Opp. Rate", 5, "o"}, {"Closed-Won Rate", 6, "w"}})
+

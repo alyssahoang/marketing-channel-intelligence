@@ -1,0 +1,240 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "b1a0000000000000000a",
+  "position": {
+    "x": 20,
+    "y": 10,
+    "z": 1000,
+    "height": 150,
+    "width": 1880,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Pipeline Value CY"
+                }
+              },
+              "queryRef": "_Measures.Pipeline Value CY",
+              "nativeQueryRef": "Pipeline Value CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Pipeline Value PP"
+                }
+              },
+              "queryRef": "_Measures.Pipeline Value PP",
+              "nativeQueryRef": "Pipeline Value PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Marketing Spend CY"
+                }
+              },
+              "queryRef": "_Measures.Marketing Spend CY",
+              "nativeQueryRef": "Marketing Spend CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Marketing Spend PP"
+                }
+              },
+              "queryRef": "_Measures.Marketing Spend PP",
+              "nativeQueryRef": "Marketing Spend PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Pipeline per $ CY"
+                }
+              },
+              "queryRef": "_Measures.Pipeline per $ CY",
+              "nativeQueryRef": "Pipeline per $ CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Pipeline per $ PP"
+                }
+              },
+              "queryRef": "_Measures.Pipeline per $ PP",
+              "nativeQueryRef": "Pipeline per $ PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sales-Qualified Leads CY"
+                }
+              },
+              "queryRef": "_Measures.Sales-Qualified Leads CY",
+              "nativeQueryRef": "Sales-Qualified Leads CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sales-Qualified Leads PP"
+                }
+              },
+              "queryRef": "_Measures.Sales-Qualified Leads PP",
+              "nativeQueryRef": "Sales-Qualified Leads PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Attributed Revenue CY"
+                }
+              },
+              "queryRef": "_Measures.Attributed Revenue CY",
+              "nativeQueryRef": "Attributed Revenue CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Attributed Revenue PP"
+                }
+              },
+              "queryRef": "_Measures.Attributed Revenue PP",
+              "nativeQueryRef": "Attributed Revenue PP"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'QA 1 · Page 1 cards, Year 2026, Compare YoY (CY = YTD Jan-Nov 2026, PP = LY)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

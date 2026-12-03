@@ -1,0 +1,39 @@
+/// Attribution model: First Touch, Last Touch, Linear (default). Ordered First, Last, Linear on the heatmap and the switch (owner, 3 Dec 2026).
+table 'Dim_Attribution Model'
+	lineageTag: 249213e1-0913-4934-9664-4fc6293a4b1c
+
+	column 'Attribution Model'
+		dataType: string
+		lineageTag: 6ebb1581-45a9-4e87-a411-8fb2c7c3f36c
+		summarizeBy: none
+		sourceColumn: Attribution Model
+		sortByColumn: 'Model Sort'
+
+	/// First touch, Last touch, Linear
+	column 'Model Label'
+		dataType: string
+		lineageTag: 95e43622-60ec-4a4d-ab75-0bbfa6e485f0
+		summarizeBy: none
+		sourceColumn: Model Label
+		sortByColumn: 'Model Sort'
+
+	column 'Model Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1fcaacb0-3f4e-4eb6-add9-b9968a588da3
+		summarizeBy: none
+		sourceColumn: Model Sort
+
+	partition 'Dim_Attribution Model' = m
+		mode: import
+		source =
+				let
+				    Source = fnReadCsv("dim_attribution_model.csv"),
+				    #"Added label" = Table.AddColumn(Source, "Model Label", each if [attribution_model] = "First Touch" then "First touch" else if [attribution_model] = "Last Touch" then "Last touch" else [attribution_model], type text),
+				    #"Added heatmap order" = Table.AddColumn(#"Added label", "Model Sort", each if [attribution_model] = "First Touch" then 1 else if [attribution_model] = "Last Touch" then 2 else 3, Int64.Type),
+				    #"Removed gold sort" = Table.RemoveColumns(#"Added heatmap order", {"sort_order"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Removed gold sort", {{"attribution_model", "Attribution Model"}})
+				in
+				    #"Renamed columns"
+

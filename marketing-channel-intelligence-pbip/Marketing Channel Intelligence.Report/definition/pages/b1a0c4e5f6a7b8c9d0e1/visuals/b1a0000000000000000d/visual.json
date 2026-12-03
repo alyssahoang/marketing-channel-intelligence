@@ -1,0 +1,282 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "b1a0000000000000000d",
+  "position": {
+    "x": 20,
+    "y": 490,
+    "z": 4000,
+    "height": 150,
+    "width": 1880,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Qualification Rate (Cohort)"
+                }
+              },
+              "queryRef": "_Measures.Qualification Rate (Cohort)",
+              "nativeQueryRef": "Qualification Rate (Cohort)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Qualification Rate (Cohort) LY"
+                }
+              },
+              "queryRef": "_Measures.Qualification Rate (Cohort) LY",
+              "nativeQueryRef": "Qualification Rate (Cohort) LY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "QL-to-Opportunity Rate (Cohort)"
+                }
+              },
+              "queryRef": "_Measures.QL-to-Opportunity Rate (Cohort)",
+              "nativeQueryRef": "QL-to-Opportunity Rate (Cohort)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "QL-to-Opportunity Rate (Cohort) LY"
+                }
+              },
+              "queryRef": "_Measures.QL-to-Opportunity Rate (Cohort) LY",
+              "nativeQueryRef": "QL-to-Opportunity Rate (Cohort) LY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Closed-Won Rate YTD"
+                }
+              },
+              "queryRef": "_Measures.Closed-Won Rate YTD",
+              "nativeQueryRef": "Closed-Won Rate YTD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Closed-Won Rate YTD LY"
+                }
+              },
+              "queryRef": "_Measures.Closed-Won Rate YTD LY",
+              "nativeQueryRef": "Closed-Won Rate YTD LY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Scenario Budget"
+                }
+              },
+              "queryRef": "_Measures.Scenario Budget",
+              "nativeQueryRef": "Scenario Budget"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Estimated Qualified Leads"
+                }
+              },
+              "queryRef": "_Measures.Estimated Qualified Leads",
+              "nativeQueryRef": "Estimated Qualified Leads"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Estimated Pipeline"
+                }
+              },
+              "queryRef": "_Measures.Estimated Pipeline",
+              "nativeQueryRef": "Estimated Pipeline"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Estimated Revenue"
+                }
+              },
+              "queryRef": "_Measures.Estimated Revenue",
+              "nativeQueryRef": "Estimated Revenue"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Estimated Pipeline per $"
+                }
+              },
+              "queryRef": "_Measures.Estimated Pipeline per $",
+              "nativeQueryRef": "Estimated Pipeline per $"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Scenario Allocation Total"
+                }
+              },
+              "queryRef": "_Measures.Scenario Allocation Total",
+              "nativeQueryRef": "Scenario Allocation Total"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Scenario Status"
+                }
+              },
+              "queryRef": "_Measures.Scenario Status",
+              "nativeQueryRef": "Scenario Status"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'QA 4 · Funnel step rates (cohorts, LY) and Page 3 scenario at default settings'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+/// Marketing spend, campaign x day x platform (USD). Paid media by report day, programme costs by ERP posting date.
+table Fact_Spend
+	lineageTag: c2b2cc29-f4c2-4dfa-b237-4a93eeb1e011
+
+	column 'Spend Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: d5944f52-85e4-4628-9af9-bef2b5d2b243
+		summarizeBy: none
+		sourceColumn: Spend Date
+
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: d04f8781-fc44-4b74-8136-fdb4f9b3dc15
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	column Platform
+		dataType: string
+		lineageTag: cff471d3-2f10-46cc-bb36-e3a26be19568
+		summarizeBy: none
+		sourceColumn: Platform
+
+	column Spend
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 2db7c471-426f-4abd-ae33-8ce6cda98f43
+		summarizeBy: none
+		sourceColumn: Spend
+
+	column Impressions
+		dataType: int64
+		formatString: #,0
+		lineageTag: ee039313-eefd-4cbf-abe9-2e8e1d8b1b01
+		summarizeBy: none
+		sourceColumn: Impressions
+
+	column Clicks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 08dacee2-fbf8-4895-a487-93897e18af73
+		summarizeBy: none
+		sourceColumn: Clicks
+
+	partition Fact_Spend = m
+		mode: import
+		source =
+				let
+				    Source = fnReadCsv("fact_spend.csv"),
+				    #"Changed types" = Table.TransformColumnTypes(Source, {{"spend_date", type date}, {"spend_usd", type number}, {"impressions", Int64.Type}, {"clicks", Int64.Type}}, "en-US"),
+				    #"Renamed columns" = Table.RenameColumns(#"Changed types", {{"spend_date", "Spend Date"}, {"campaign_id", "Campaign Key"}, {"platform", "Platform"}, {"spend_usd", "Spend"}, {"impressions", "Impressions"}, {"clicks", "Clicks"}})
+				in
+				    #"Renamed columns"
+

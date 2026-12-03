@@ -1,0 +1,20 @@
+/// What-if Scenario 3: qualification-rate change in percentage points, -5 to +5.
+table 'Lead Quality'
+	lineageTag: 342d2e75-9334-4ac4-89d0-9d49f21c4ad4
+
+	column 'Lead Quality'
+		dataType: double
+		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		lineageTag: 3912e750-c209-4f3c-ad81-c6db3324d4fd
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Lead Quality' = calculated
+		mode: import
+		source = GENERATESERIES(-5, 5, 0.5)
+

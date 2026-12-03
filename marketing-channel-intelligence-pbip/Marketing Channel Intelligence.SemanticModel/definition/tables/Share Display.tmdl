@@ -1,0 +1,20 @@
+/// What-if: new share of the YTD budget for Display, 0-60%. Unfiltered = the channel's YTD spend share.
+table 'Share Display'
+	lineageTag: fe1ed814-1344-43ec-9c37-0aa3f330d544
+
+	column 'Share Display'
+		dataType: int64
+		formatString: 0"%"
+		lineageTag: 37e142de-02ae-43ac-88dc-2238f80911cf
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Share Display' = calculated
+		mode: import
+		source = GENERATESERIES(0, 60, 1)
+

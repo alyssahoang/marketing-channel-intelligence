@@ -1,0 +1,20 @@
+/// What-if: new share of the YTD budget for Partner Referral, 0-60%. Unfiltered = the channel's YTD spend share.
+table 'Share Partner Referral'
+	lineageTag: b323b172-47c0-48c0-858c-15ec55f5fedb
+
+	column 'Share Partner Referral'
+		dataType: int64
+		formatString: 0"%"
+		lineageTag: 0556f8e4-2a73-47c4-b806-640c4684f97f
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Share Partner Referral' = calculated
+		mode: import
+		source = GENERATESERIES(0, 60, 1)
+

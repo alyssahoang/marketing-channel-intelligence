@@ -1,0 +1,120 @@
+/// CRM opportunity (marketing-sourced and sales-sourced). Created date active, close date inactive.
+table Fact_Opportunity
+	lineageTag: ced33404-723b-46b5-9e20-4d152bec7a4a
+
+	column 'Opportunity Key'
+		dataType: string
+		isHidden
+		lineageTag: 4507af2d-f5fa-487f-b58e-9f3bf217d891
+		summarizeBy: none
+		sourceColumn: Opportunity Key
+
+	column 'Opportunity Number'
+		dataType: string
+		lineageTag: a20c029d-4732-4bc3-a77b-2aa814ae01ca
+		summarizeBy: none
+		sourceColumn: Opportunity Number
+
+	column 'Account Key'
+		dataType: string
+		isHidden
+		lineageTag: 99742ae6-6e00-4f2a-8a3b-014f8a17986f
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	column 'Lead Key'
+		dataType: string
+		isHidden
+		lineageTag: 282f79b2-f2ee-4913-b50a-123237213f40
+		summarizeBy: none
+		sourceColumn: Lead Key
+
+	/// Source campaign of the opportunity's lead
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: 441d6010-8798-4a8c-8004-8634c91d64e9
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	column 'Created Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 39f9bbb8-91a0-44fa-be52-afa71f5b4eb8
+		summarizeBy: none
+		sourceColumn: Created Date
+
+	column 'Close Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 9aa626d2-19d4-4946-8395-8c5b39889725
+		summarizeBy: none
+		sourceColumn: Close Date
+
+	column Stage
+		dataType: string
+		lineageTag: dbc6b3b1-c7ce-481d-ad39-713f48349119
+		summarizeBy: none
+		sourceColumn: Stage
+
+	column 'Is Closed'
+		dataType: boolean
+		lineageTag: efcad65d-fd8b-4c52-aca3-8b9776d52349
+		summarizeBy: none
+		sourceColumn: Is Closed
+
+	column 'Is Won'
+		dataType: boolean
+		lineageTag: e4d0a7e0-634e-4095-976f-ef233ce818d3
+		summarizeBy: none
+		sourceColumn: Is Won
+
+	/// Source campaign is a marketing campaign (not UNATTRIBUTED)
+	column 'Is Marketing Sourced'
+		dataType: boolean
+		lineageTag: b11676fe-7a9f-4fd9-9e48-266509d1b368
+		summarizeBy: none
+		sourceColumn: Is Marketing Sourced
+
+	column 'Opportunity Business Segment'
+		dataType: string
+		lineageTag: 5d57f1c7-834b-45b8-bcaf-cdb94c85596d
+		summarizeBy: none
+		sourceColumn: Opportunity Business Segment
+
+	column 'Opportunity Business Line'
+		dataType: string
+		lineageTag: ee50fb3c-7218-4169-bac5-4d049adf3844
+		summarizeBy: none
+		sourceColumn: Opportunity Business Line
+
+	column 'Opportunity Product Category'
+		dataType: string
+		lineageTag: 128c2874-bc30-44d5-94db-4faa0ff4ed68
+		summarizeBy: none
+		sourceColumn: Opportunity Product Category
+
+	column Amount
+		dataType: double
+		formatString: \$#,0
+		lineageTag: bc113264-2060-4b50-9d53-27a817e6d2ca
+		summarizeBy: none
+		sourceColumn: Amount
+
+	column 'Billed Revenue'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 073ce9d7-c8e0-4c32-8673-3a4680286904
+		summarizeBy: none
+		sourceColumn: Billed Revenue
+
+	partition Fact_Opportunity = m
+		mode: import
+		source =
+				let
+				    Source = #"Stg Opportunity",
+				    #"Added marketing-sourced flag" = Table.AddColumn(Source, "Is Marketing Sourced", each [source_campaign_id] <> "UNATTRIBUTED", type logical),
+				    #"Renamed columns" = Table.RenameColumns(#"Added marketing-sourced flag", {{"opportunity_id", "Opportunity Key"}, {"opportunity_number", "Opportunity Number"}, {"account_id", "Account Key"}, {"lead_id", "Lead Key"}, {"source_campaign_id", "Campaign Key"}, {"created_date", "Created Date"}, {"close_date", "Close Date"}, {"stage", "Stage"}, {"is_closed", "Is Closed"}, {"is_won", "Is Won"}, {"business_segment", "Opportunity Business Segment"}, {"business_line", "Opportunity Business Line"}, {"product_category", "Opportunity Product Category"}, {"amount_usd", "Amount"}, {"billed_revenue_usd", "Billed Revenue"}})
+				in
+				    #"Renamed columns"
+

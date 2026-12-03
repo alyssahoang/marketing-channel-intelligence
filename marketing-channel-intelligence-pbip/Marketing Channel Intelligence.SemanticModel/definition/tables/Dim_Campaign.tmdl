@@ -1,0 +1,120 @@
+/// CRM campaign (94 campaigns plus UNATTRIBUTED). Every fact filters through it; it filters from Dim_Channel.
+table Dim_Campaign
+	lineageTag: 2473269c-f5a7-4c37-b778-0f44c09f0fb8
+
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: 95465ee2-5511-47f0-b976-422bfc49f0f1
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	column Campaign
+		dataType: string
+		lineageTag: d9c9e75d-53a8-42c6-bcfa-d995973a5ce0
+		summarizeBy: none
+		sourceColumn: Campaign
+
+	/// Campaign name without the channel, e.g. FY25 Immunodiagnostics · Americas
+	column 'Campaign Label'
+		dataType: string
+		lineageTag: abe15147-1320-426f-8678-d4ae140d97ea
+		summarizeBy: none
+		sourceColumn: Campaign Label
+
+	column 'Campaign Code'
+		dataType: string
+		lineageTag: b86b4694-e060-47d3-8ae7-1436dc25e45e
+		summarizeBy: none
+		sourceColumn: Campaign Code
+
+	column 'Campaign Type'
+		dataType: string
+		lineageTag: 5db448d2-0282-4b6c-b85a-a5e327b972d9
+		summarizeBy: none
+		sourceColumn: Campaign Type
+
+	/// Key to Dim_Channel
+	column Channel
+		dataType: string
+		isHidden
+		lineageTag: dedd3d80-6bf3-4fb3-a849-82ffc7cf10cc
+		summarizeBy: none
+		sourceColumn: Channel
+
+	/// Life Sciences or Diagnostics (the campaign's segment)
+	column 'Business Segment'
+		dataType: string
+		lineageTag: dd79831d-b541-415c-8667-2f81b9a59b84
+		summarizeBy: none
+		sourceColumn: Business Segment
+
+	column 'Business Line'
+		dataType: string
+		lineageTag: ae9a555c-38e4-47b2-b6ce-68c8b219b0d8
+		summarizeBy: none
+		sourceColumn: Business Line
+
+	column 'Product Category'
+		dataType: string
+		lineageTag: efeffc82-db06-4215-8d10-b85cd2506e1c
+		summarizeBy: none
+		sourceColumn: Product Category
+
+	column 'Target Segment'
+		dataType: string
+		lineageTag: 3ed73cfc-e66f-4964-9e10-77669f777514
+		summarizeBy: none
+		sourceColumn: Target Segment
+
+	/// Americas, Europe, Asia, Others (global campaigns with no single region)
+	column 'Campaign Region'
+		dataType: string
+		lineageTag: ce416ad6-cf23-4b95-9f79-7f1953bc9f18
+		summarizeBy: none
+		sourceColumn: Campaign Region
+		sortByColumn: 'Campaign Region Sort'
+
+	column 'Campaign Region Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bbc393c5-a9ed-4c72-b735-925ea09691b3
+		summarizeBy: none
+		sourceColumn: Campaign Region Sort
+
+	column 'Start Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 4029005e-f511-4acc-819e-523208e9fb7d
+		summarizeBy: none
+		sourceColumn: Start Date
+
+	column 'End Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: e64bea7b-a575-422f-8223-731292025a5e
+		summarizeBy: none
+		sourceColumn: End Date
+
+	/// False only for the UNATTRIBUTED reporting bucket
+	column 'Is Marketing Campaign'
+		dataType: boolean
+		isHidden
+		lineageTag: 2b668120-eecc-49e9-a4a8-e97abdc05f13
+		summarizeBy: none
+		sourceColumn: Is Marketing Campaign
+
+	partition Dim_Campaign = m
+		mode: import
+		source =
+				let
+				    Source = #"Stg Campaign",
+				    #"Added campaign label" = Table.AddColumn(Source, "Campaign Label", each Text.Replace(Text.Replace([campaign_name], [channel] & " - ", ""), " - ", " · "), type text),
+				    #"Renamed global region" = Table.ReplaceValue(#"Added campaign label", "Global", "Others", Replacer.ReplaceValue, {"campaign_region"}),
+				    #"Added region sort" = Table.AddColumn(#"Renamed global region", "Campaign Region Sort", each if [campaign_region] = "Americas" then 1 else if [campaign_region] = "Europe" then 2 else if [campaign_region] = "Asia" then 3 else 4, Int64.Type),
+				    #"Added marketing flag" = Table.AddColumn(#"Added region sort", "Is Marketing Campaign", each [campaign_id] <> "UNATTRIBUTED", type logical),
+				    #"Renamed columns" = Table.RenameColumns(#"Added marketing flag", {{"campaign_id", "Campaign Key"}, {"campaign_name", "Campaign"}, {"campaign_code", "Campaign Code"}, {"campaign_type", "Campaign Type"}, {"channel", "Channel"}, {"business_segment", "Business Segment"}, {"business_line", "Business Line"}, {"product_category", "Product Category"}, {"target_segment", "Target Segment"}, {"campaign_region", "Campaign Region"}, {"start_date", "Start Date"}, {"end_date", "End Date"}})
+				in
+				    #"Renamed columns"
+

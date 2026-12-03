@@ -1,0 +1,30 @@
+/// Compare buttons (disconnected): MoM = Nov vs Oct, QoQ = Q3 vs Q2, YoY = Jan-Nov vs the same months LY.
+table Compare
+	lineageTag: 97071586-de6b-486c-bf22-1bd14de9b348
+
+	column Compare
+		dataType: string
+		lineageTag: 6a9510b0-4c64-4515-bb12-6c6764337312
+		summarizeBy: none
+		sourceColumn: [Compare]
+		sortByColumn: 'Compare Sort'
+
+	column 'Compare Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6061bd83-ccfb-48c1-a35c-50aef829c02a
+		summarizeBy: none
+		sourceColumn: [Compare Sort]
+
+	/// LM, LQ, LY
+	column 'Compare Label'
+		dataType: string
+		lineageTag: 9c0013ef-bb81-46c3-b1b5-a4bdd1a639f0
+		summarizeBy: none
+		sourceColumn: [Compare Label]
+
+	partition Compare = calculated
+		mode: import
+		source = DATATABLE("Compare", STRING, "Compare Sort", INTEGER, "Compare Label", STRING, {{"MoM", 1, "LM"}, {"QoQ", 2, "LQ"}, {"YoY", 3, "LY"}})
+

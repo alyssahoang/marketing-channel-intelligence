@@ -1,0 +1,115 @@
+/// Calendar, one row per day, Dec 2023 to Dec 2027 (gold dim_date). Marked as the date table.
+table Dim_Date
+	lineageTag: 5c450efd-4796-48db-813e-f0fb5e03fa43
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 7e45d237-4f87-49a1-8e67-67878c7e3319
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 428e4d7d-25cc-4054-a515-ea999b15c83f
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: d19fb8fe-69b2-41dc-94d8-2aa3691f2fe6
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: 'Quarter Number'
+
+	column 'Quarter Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bc266b93-3756-4e07-ae79-d65cbd53e9ee
+		summarizeBy: none
+		sourceColumn: Quarter Number
+
+	/// e.g. 2026 Q3
+	column 'Year Quarter'
+		dataType: string
+		lineageTag: 51d9bbf0-0c5f-416b-8733-0acbe31df43f
+		summarizeBy: none
+		sourceColumn: Year Quarter
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 1c84174b-78b1-4d6f-9bf2-1a3e2367991c
+		summarizeBy: none
+		sourceColumn: Month Start
+
+	/// Month name, Jan to Dec
+	column Month
+		dataType: string
+		lineageTag: 82cf2857-c4ff-4872-ab9e-942f192abbcc
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Number'
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d2cfa3e3-b420-4f38-8f8c-0392ed1eba5d
+		summarizeBy: none
+		sourceColumn: Month Number
+
+	/// e.g. Nov 2026
+	column 'Year Month'
+		dataType: string
+		lineageTag: 6228093f-13d1-4f3b-a518-594e6154fbcf
+		summarizeBy: none
+		sourceColumn: Year Month
+		sortByColumn: 'Year Month Number'
+
+	column 'Year Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ed8f693a-e8fc-40ae-ae63-2c67b52b9f51
+		summarizeBy: none
+		sourceColumn: Year Month Number
+
+	/// Jan 2024 to Nov 2026; Dec 2023 is warm-up only
+	column 'Is Reporting Period'
+		dataType: boolean
+		lineageTag: a76be7ba-75a1-418b-827a-706fde9232f9
+		summarizeBy: none
+		sourceColumn: Is Reporting Period
+
+	/// From Jan 2025: won deals and billed revenue are complete
+	column 'Is Revenue Complete'
+		dataType: boolean
+		lineageTag: 431cb866-ed2d-4f29-9e8a-eea44e268963
+		summarizeBy: none
+		sourceColumn: Is Revenue Complete
+
+	column 'Is Complete Quarter'
+		dataType: boolean
+		lineageTag: 934ee7fd-d947-4450-9742-f440b55475fb
+		summarizeBy: none
+		sourceColumn: Is Complete Quarter
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = fnReadCsv("dim_date.csv"),
+				    #"Changed types" = Table.TransformColumnTypes(Source, {{"date", type date}, {"year", Int64.Type}, {"month_start", type date}, {"year_month", Int64.Type}, {"is_in_reporting_period", type logical}, {"is_revenue_complete", type logical}, {"is_complete_quarter", type logical}}, "en-US"),
+				    #"Added month name" = Table.AddColumn(#"Changed types", "Month", each Date.ToText([date], "MMM", "en-US"), type text),
+				    #"Added month number" = Table.AddColumn(#"Added month name", "Month Number", each Date.Month([date]), Int64.Type),
+				    #"Added quarter number" = Table.AddColumn(#"Added month number", "Quarter Number", each Date.QuarterOfYear([date]), Int64.Type),
+				    #"Removed unused columns" = Table.SelectColumns(#"Added quarter number", {"date", "year", "quarter", "Quarter Number", "year_quarter", "month_start", "Month", "Month Number", "month_label", "year_month", "is_in_reporting_period", "is_revenue_complete", "is_complete_quarter"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Removed unused columns", {{"date", "Date"}, {"year", "Year"}, {"quarter", "Quarter"}, {"year_quarter", "Year Quarter"}, {"month_start", "Month Start"}, {"month_label", "Year Month"}, {"year_month", "Year Month Number"}, {"is_in_reporting_period", "Is Reporting Period"}, {"is_revenue_complete", "Is Revenue Complete"}, {"is_complete_quarter", "Is Complete Quarter"}})
+				in
+				    #"Renamed columns"
+

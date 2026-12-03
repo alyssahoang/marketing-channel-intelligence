@@ -1,0 +1,77 @@
+/// Attribution credit, opportunity x campaign x model. Weights sum to 1 per opportunity and model. Opp created date active, close date inactive.
+table Fact_Attribution
+	lineageTag: 25024ac2-4d45-4afb-82f3-c1928e186b7a
+
+	column 'Opportunity Key'
+		dataType: string
+		isHidden
+		lineageTag: 14e2fd75-2a8b-42e3-9990-5a04689a9996
+		summarizeBy: none
+		sourceColumn: Opportunity Key
+
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: 1d6056ec-943e-4ab2-945a-57ff96daa75f
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	column 'Attribution Model'
+		dataType: string
+		isHidden
+		lineageTag: 61084fad-202d-49f9-9456-3ca017f2d06c
+		summarizeBy: none
+		sourceColumn: Attribution Model
+
+	column 'Account Key'
+		dataType: string
+		isHidden
+		lineageTag: ef05884d-e618-4e6a-85d5-82035e519791
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	column 'Opp Created Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: eaa67970-e6bc-487c-be33-395638c785d9
+		summarizeBy: none
+		sourceColumn: Opp Created Date
+
+	column 'Opp Close Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: af5e95d4-b608-4c23-bd6d-a54773c226eb
+		summarizeBy: none
+		sourceColumn: Opp Close Date
+
+	column Weight
+		dataType: double
+		formatString: 0.000
+		lineageTag: a4a35872-214a-4432-b8d9-577165a1e82a
+		summarizeBy: none
+		sourceColumn: Weight
+
+	column 'Attributed Pipeline'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 56b279d0-f54c-456c-a8c8-f4374dc7fbf4
+		summarizeBy: none
+		sourceColumn: Attributed Pipeline
+
+	column 'Attributed Won Opps'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: bf6b620d-5fc1-40c7-a10d-bcb4f7530bba
+		summarizeBy: none
+		sourceColumn: Attributed Won Opps
+
+	partition Fact_Attribution = m
+		mode: import
+		source =
+				let
+				    Source = #"Stg Attribution",
+				    #"Removed undated revenue credit" = Table.RemoveColumns(Source, {"attributed_revenue_usd"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Removed undated revenue credit", {{"opportunity_id", "Opportunity Key"}, {"campaign_id", "Campaign Key"}, {"attribution_model", "Attribution Model"}, {"account_id", "Account Key"}, {"opp_created_date", "Opp Created Date"}, {"opp_close_date", "Opp Close Date"}, {"weight", "Weight"}, {"attributed_pipeline_usd", "Attributed Pipeline"}, {"attributed_won_opps", "Attributed Won Opps"}})
+				in
+				    #"Renamed columns"
+

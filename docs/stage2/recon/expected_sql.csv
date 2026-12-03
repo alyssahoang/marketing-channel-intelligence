@@ -1,0 +1,231 @@
+check_id,metric,slice,period,value,unit,tolerance
+E01.LEADS_UNATTR,Leads from the Unattributed bucket,Unattributed,YTD 2026,194,count,0
+E01.OPPS_ALL,"Opportunities created, all sources",All,YTD 2026,1059,count,0
+E01.OPPS_SALES_SOURCED,Sales-sourced opportunities (no lead),Unattributed,YTD 2026,418,count,0
+E01.OPPS_UNATTR_LEAD,Opportunities from Unattributed leads,Unattributed,YTD 2026,5,count,0
+E01.PIPE_UNATTR_LINEAR,Attributed Pipeline credited to Unattributed (Linear),Unattributed,YTD 2026,26403048.124,usd,1
+E01.SQL_GLOBAL_CAMPAIGNS,"Sales-Qualified Leads, Global campaigns only",Global,YTD 2026,294,count,0
+E01.SQL_GLOBAL_INCL_UNATTR,"Sales-Qualified Leads, campaign region Global incl. the Unattributed row",Global + Unattributed,YTD 2026,315,count,0
+E01.SQL_SOURCED,Sales-Qualified Leads excl. Unattributed (CPQL denominator),Excl. Unattributed,YTD 2026,1605,count,0
+E01.SQL_UNATTR,Sales-Qualified Leads from the Unattributed bucket,Unattributed,YTD 2026,21,count,0
+E02.BILLED_AFTER,Billed Revenue after 30 Nov 2026,All,1 Dec 2026 onward,0,usd,1
+E02.LEADS_30NOV,Leads created on 30 Nov 2026,All,30 Nov 2026,19,count,0
+E02.LEADS_AFTER,Leads created after 30 Nov 2026,All,1 Dec 2026 onward,0,count,0
+E02.OPEN_FUTURE_CLOSE,Open opportunities with an expected close date after 30 Nov 2026,All,1 Dec 2026 onward,397,count,0
+E02.OPPS_AFTER,Opportunities created after 30 Nov 2026,All,1 Dec 2026 onward,0,count,0
+E02.SPEND_30NOV,Marketing Spend on 30 Nov 2026,All,30 Nov 2026,4745.789743,usd,1
+E02.SPEND_AFTER,Marketing Spend after 30 Nov 2026,All,1 Dec 2026 onward,0,usd,1
+E02.SPEND_CY2026,"Marketing Spend, calendar 2026 = YTD 2026",All,Year 2026 (no month filter),1382961.245457,usd,1
+E02.WON_AFTER,Won opportunities with close date after 30 Nov 2026,All,1 Dec 2026 onward,0,count,0
+E02.WON_CY2026,"Closed-Won (marketing-sourced), calendar 2026 = YTD 2026",All,Year 2026 (no month filter),184,count,0
+E03.PIPE.2024,Pipeline Value (marketing-sourced),All,YTD 2024,41904103.9813,usd,1
+E03.PIPE.LY,Pipeline Value (marketing-sourced),All,YTD 2023 (LY of 2024),,blank,1
+E03.PIPE_PER_USD.2024,Pipeline per $,All,YTD 2024,28.714021,ratio,0.05
+E03.SPEND.2024,Marketing Spend,All,YTD 2024,1459360.341998,usd,1
+E03.SPEND.LY,Marketing Spend,All,YTD 2023 (LY of 2024),,blank,1
+E03.SQL.2024,Sales-Qualified Leads (all sources),All,YTD 2024,1591,count,0
+E03.SQL.LY,Sales-Qualified Leads (all sources),All,YTD 2023 (LY of 2024),,blank,0
+GT.BILLED,Billed Revenue (all billing lines),All,All time,54886690.565765,usd,1
+GT.LEADS,Leads,All,All time,29897,count,0
+GT.OPPS,"Opportunities (all, incl. sales-sourced)",All,All time,3497,count,0
+GT.PIPELINE,"Pipeline, all opportunities",All,All time,222698327.9869,usd,1
+GT.SPEND,Marketing Spend,All,All time,4589793.644978,usd,1
+GT.SQL,Sales-Qualified Leads,All,All time,5150,count,0
+GT.WON,Won Opportunities (all),All,All time,922,count,0
+H01.2025,Marketing Spend,All,YTD 2025,1421260.867206,usd,1
+H01.2026,Marketing Spend,All,YTD 2026,1382961.245457,usd,1
+H02.2025,Pipeline Value (marketing-sourced),All,YTD 2025,40886466.5145,usd,1
+H02.2026,Pipeline Value (marketing-sourced),All,YTD 2026,41568812.4178,usd,1
+H03.2025,Pipeline per $,All,YTD 2025,28.767742,ratio,0.05
+H03.2026,Pipeline per $,All,YTD 2026,30.057829,ratio,0.05
+H04.2025,Sales-Qualified Leads (all sources),All,YTD 2025,1652,count,0
+H04.2026,Sales-Qualified Leads (all sources),All,YTD 2026,1626,count,0
+H05.2025,"Attributed Revenue (Linear, billing date)",All,YTD 2025,12174584.15561,usd,1
+H05.2026,"Attributed Revenue (Linear, billing date)",All,YTD 2026,11432243.754173,usd,1
+H06.2025,Leads (all sources),All,YTD 2025,9191,count,0
+H06.2026,Leads (all sources),All,YTD 2026,8873,count,0
+H07.2025,Opportunities Created (marketing-sourced),All,YTD 2025,684,count,0
+H07.2026,Opportunities Created (marketing-sourced),All,YTD 2026,636,count,0
+H08.2025,"Closed-Won (marketing-sourced, close date)",All,YTD 2025,203,count,0
+H08.2026,"Closed-Won (marketing-sourced, close date)",All,YTD 2026,184,count,0
+H09.2025,"Closed-Won Rate (won / closed, sourced)",All,YTD 2025,28.631876,pct,0.05
+H09.2026,"Closed-Won Rate (won / closed, sourced)",All,YTD 2026,30.163934,pct,0.05
+H10.2025,CPL (spend / sourced leads),All,YTD 2025,157.760114,usd,1
+H10.2026,CPL (spend / sourced leads),All,YTD 2026,159.34569,usd,1
+H11.2025,CPQL (spend / sourced SQLs),All,YTD 2025,873.010361,usd,1
+H11.2026,CPQL (spend / sourced SQLs),All,YTD 2026,861.658097,usd,1
+H12.2025,"Qualification Rate, Page 2 card (SQLs / leads, period)",All,YTD 2025,17.974105,pct,0.05
+H12.2026,"Qualification Rate, Page 2 card (SQLs / leads, period)",All,YTD 2026,18.325256,pct,0.05
+H13.2025,Marketing ROI ((attributed revenue - spend) / spend),All,YTD 2025,7.566045,ratio,0.05
+H13.2026,Marketing ROI ((attributed revenue - spend) / spend),All,YTD 2026,7.266496,ratio,0.05
+H14.2025,"Lead-to-Opportunity Rate, funnel (Jan-Jul cohort, by data date)",All,Cohort Jan-Jul 2025,7.715481,pct,0.05
+H14.2026,"Lead-to-Opportunity Rate, funnel (Jan-Jul cohort, by data date)",All,Cohort Jan-Jul 2026,7.520143,pct,0.05
+H15.2025,"Funnel step QL -> Opportunity (Jan-Jul cohort, by data date)",All,Cohort Jan-Jul 2025,42.449355,pct,0.05
+H15.2026,"Funnel step QL -> Opportunity (Jan-Jul cohort, by data date)",All,Cohort Jan-Jul 2026,39.548023,pct,0.05
+H16.2025,"Qualification Rate, funnel (Jan-Sep cohort, by data date)",All,Cohort Jan-Sep 2025,18.247516,pct,0.05
+H16.2026,"Qualification Rate, funnel (Jan-Sep cohort, by data date)",All,Cohort Jan-Sep 2026,18.853695,pct,0.05
+H17.2025,"QL-to-Opportunity Rate, Page 2 card (sourced, opp within 60 days)",All,YTD 2025: qualified 2 Nov 2024-1 Oct 2025,42.622951,pct,0.05
+H17.2026,"QL-to-Opportunity Rate, Page 2 card (sourced, opp within 60 days)",All,YTD 2026: qualified 2 Nov 2025-1 Oct 2026,40.197368,pct,0.05
+M01.202601,Sales-Qualified Leads (all sources),All,202601,108,count,0
+M01.202602,Sales-Qualified Leads (all sources),All,202602,175,count,0
+M01.202603,Sales-Qualified Leads (all sources),All,202603,158,count,0
+M01.202604,Sales-Qualified Leads (all sources),All,202604,157,count,0
+M01.202605,Sales-Qualified Leads (all sources),All,202605,115,count,0
+M01.202606,Sales-Qualified Leads (all sources),All,202606,183,count,0
+M01.202607,Sales-Qualified Leads (all sources),All,202607,165,count,0
+M01.202608,Sales-Qualified Leads (all sources),All,202608,132,count,0
+M01.202609,Sales-Qualified Leads (all sources),All,202609,104,count,0
+M01.202610,Sales-Qualified Leads (all sources),All,202610,198,count,0
+M01.202611,Sales-Qualified Leads (all sources),All,202611,131,count,0
+M02.202601,Marketing Spend,All,202601,137701.54948,usd,1
+M02.202602,Marketing Spend,All,202602,100771.371221,usd,1
+M02.202603,Marketing Spend,All,202603,146948.910623,usd,1
+M02.202604,Marketing Spend,All,202604,94913.921987,usd,1
+M02.202605,Marketing Spend,All,202605,150787.774607,usd,1
+M02.202606,Marketing Spend,All,202606,121154.342546,usd,1
+M02.202607,Marketing Spend,All,202607,139971.802189,usd,1
+M02.202608,Marketing Spend,All,202608,103936.660607,usd,1
+M02.202609,Marketing Spend,All,202609,161150.355876,usd,1
+M02.202610,Marketing Spend,All,202610,135058.454163,usd,1
+M02.202611,Marketing Spend,All,202611,90566.102159,usd,1
+P01.Nov_2026,Marketing Spend,All,Nov 2026,90566.102159,usd,1
+P01.Oct_2026,Marketing Spend,All,Oct 2026,135058.454163,usd,1
+P01.Q2_2026,Marketing Spend,All,Q2 2026 (1 Apr-30 Jun),366856.03914,usd,1
+P01.Q3_2026,Marketing Spend,All,Q3 2026 (1 Jul-30 Sep),405058.818671,usd,1
+P02.Nov_2026,Pipeline Value (marketing-sourced),All,Nov 2026,4817926.7211,usd,1
+P02.Oct_2026,Pipeline Value (marketing-sourced),All,Oct 2026,3161060.3954,usd,1
+P02.Q2_2026,Pipeline Value (marketing-sourced),All,Q2 2026 (1 Apr-30 Jun),10925427.3886,usd,1
+P02.Q3_2026,Pipeline Value (marketing-sourced),All,Q3 2026 (1 Jul-30 Sep),11800956.481,usd,1
+P03.Nov_2026,Sales-Qualified Leads (all sources),All,Nov 2026,131,count,0
+P03.Oct_2026,Sales-Qualified Leads (all sources),All,Oct 2026,198,count,0
+P03.Q2_2026,Sales-Qualified Leads (all sources),All,Q2 2026 (1 Apr-30 Jun),455,count,0
+P03.Q3_2026,Sales-Qualified Leads (all sources),All,Q3 2026 (1 Jul-30 Sep),401,count,0
+RC.dim_account,Row count,dim_account,All time,1500,count,0
+RC.dim_attribution_model,Row count,dim_attribution_model,All time,3,count,0
+RC.dim_campaign,Row count,dim_campaign,All time,95,count,0
+RC.dim_channel,Row count,dim_channel,All time,9,count,0
+RC.dim_date,Row count,dim_date,All time,1492,count,0
+RC.fact_attribution,Row count,fact_attribution,All time,11367,count,0
+RC.fact_lead,Row count,fact_lead,All time,29897,count,0
+RC.fact_opportunity,Row count,fact_opportunity,All time,3497,count,0
+RC.fact_revenue,Row count,fact_revenue,All time,1205,count,0
+RC.fact_spend,Row count,fact_spend,All time,12071,count,0
+S01.Display,Marketing Spend,Display,YTD 2026,204849.11,usd,1
+S01.Email_Nurture,Marketing Spend,Email Nurture,YTD 2026,99291.082768,usd,1
+S01.Organic_Content,Marketing Spend,Organic & Content,YTD 2026,72298.66,usd,1
+S01.Paid_Search,Marketing Spend,Paid Search,YTD 2026,279185.39,usd,1
+S01.Paid_Social,Marketing Spend,Paid Social,YTD 2026,133413.39724,usd,1
+S01.Partner_Referral,Marketing Spend,Partner Referral,YTD 2026,130715.263116,usd,1
+S01.Trade_Shows_Events,Marketing Spend,Trade Shows & Events,YTD 2026,372891.457625,usd,1
+S01.Webinars,Marketing Spend,Webinars,YTD 2026,90316.884708,usd,1
+S02.Display,Leads,Display,YTD 2026,786,count,0
+S02.Email_Nurture,Leads,Email Nurture,YTD 2026,1101,count,0
+S02.Organic_Content,Leads,Organic & Content,YTD 2026,1046,count,0
+S02.Paid_Search,Leads,Paid Search,YTD 2026,1285,count,0
+S02.Paid_Social,Leads,Paid Social,YTD 2026,2120,count,0
+S02.Partner_Referral,Leads,Partner Referral,YTD 2026,484,count,0
+S02.Trade_Shows_Events,Leads,Trade Shows & Events,YTD 2026,1222,count,0
+S02.Unattributed,Leads,Unattributed,YTD 2026,194,count,0
+S02.Webinars,Leads,Webinars,YTD 2026,635,count,0
+S03.Display,Sales-Qualified Leads,Display,YTD 2026,103,count,0
+S03.Email_Nurture,Sales-Qualified Leads,Email Nurture,YTD 2026,209,count,0
+S03.Organic_Content,Sales-Qualified Leads,Organic & Content,YTD 2026,151,count,0
+S03.Paid_Search,Sales-Qualified Leads,Paid Search,YTD 2026,236,count,0
+S03.Paid_Social,Sales-Qualified Leads,Paid Social,YTD 2026,52,count,0
+S03.Partner_Referral,Sales-Qualified Leads,Partner Referral,YTD 2026,264,count,0
+S03.Trade_Shows_Events,Sales-Qualified Leads,Trade Shows & Events,YTD 2026,368,count,0
+S03.Unattributed,Sales-Qualified Leads,Unattributed,YTD 2026,21,count,0
+S03.Webinars,Sales-Qualified Leads,Webinars,YTD 2026,222,count,0
+S04.Display,Attributed Pipeline (Linear),Display,YTD 2026,1979421.138675,usd,1
+S04.Email_Nurture,Attributed Pipeline (Linear),Email Nurture,YTD 2026,4062864.369667,usd,1
+S04.Organic_Content,Attributed Pipeline (Linear),Organic & Content,YTD 2026,3352168.933633,usd,1
+S04.Paid_Search,Attributed Pipeline (Linear),Paid Search,YTD 2026,4445413.9987,usd,1
+S04.Paid_Social,Attributed Pipeline (Linear),Paid Social,YTD 2026,897509.23675,usd,1
+S04.Partner_Referral,Attributed Pipeline (Linear),Partner Referral,YTD 2026,7747056.229008,usd,1
+S04.Trade_Shows_Events,Attributed Pipeline (Linear),Trade Shows & Events,YTD 2026,12472444.003933,usd,1
+S04.Unattributed,Attributed Pipeline (Linear),Unattributed,YTD 2026,26403048.124,usd,1
+S04.Webinars,Attributed Pipeline (Linear),Webinars,YTD 2026,6611934.507433,usd,1
+S05.Offline.PIPE_LINEAR,Attributed Pipeline (Linear),Offline,YTD 2026,12472444.003933,usd,1
+S05.Offline.SPEND,Marketing Spend,Offline,YTD 2026,372891.457625,usd,1
+S05.Offline.SQL,Sales-Qualified Leads (source campaign),Offline,YTD 2026,368,count,0
+S05.Online.PIPE_LINEAR,Attributed Pipeline (Linear),Online,YTD 2026,21349312.184858,usd,1
+S05.Online.SPEND,Marketing Spend,Online,YTD 2026,879354.524717,usd,1
+S05.Online.SQL,Sales-Qualified Leads (source campaign),Online,YTD 2026,973,count,0
+S05.Partner.PIPE_LINEAR,Attributed Pipeline (Linear),Partner,YTD 2026,7747056.229008,usd,1
+S05.Partner.SPEND,Marketing Spend,Partner,YTD 2026,130715.263116,usd,1
+S05.Partner.SQL,Sales-Qualified Leads (source campaign),Partner,YTD 2026,264,count,0
+S05.Unattributed.PIPE_LINEAR,Attributed Pipeline (Linear),Unattributed,YTD 2026,26403048.124,usd,1
+S05.Unattributed.SQL,Sales-Qualified Leads (source campaign),Unattributed,YTD 2026,21,count,0
+S05b.HM.Display.First_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Display / First Touch,YTD 2026,6.417445,pct,0.05
+S05b.HM.Display.Last_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Display / Last Touch,YTD 2026,8.598131,pct,0.05
+S05b.HM.Display.Linear,"Sales-Qualified Leads credit, % of model column (heatmap)",Display / Linear,YTD 2026,7.517134,pct,0.05
+S05b.HM.Email_Nurture.First_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Email Nurture / First Touch,YTD 2026,13.021807,pct,0.05
+S05b.HM.Email_Nurture.Last_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Email Nurture / Last Touch,YTD 2026,17.133956,pct,0.05
+S05b.HM.Email_Nurture.Linear,"Sales-Qualified Leads credit, % of model column (heatmap)",Email Nurture / Linear,YTD 2026,15.290758,pct,0.05
+S05b.HM.Organic_Content.First_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Organic & Content / First Touch,YTD 2026,9.4081,pct,0.05
+S05b.HM.Organic_Content.Last_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Organic & Content / Last Touch,YTD 2026,12.336449,pct,0.05
+S05b.HM.Organic_Content.Linear,"Sales-Qualified Leads credit, % of model column (heatmap)",Organic & Content / Linear,YTD 2026,11.073728,pct,0.05
+S05b.HM.Paid_Search.First_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Paid Search / First Touch,YTD 2026,14.70405,pct,0.05
+S05b.HM.Paid_Search.Last_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Paid Search / Last Touch,YTD 2026,14.205607,pct,0.05
+S05b.HM.Paid_Search.Linear,"Sales-Qualified Leads credit, % of model column (heatmap)",Paid Search / Linear,YTD 2026,14.363448,pct,0.05
+S05b.HM.Paid_Social.First_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Paid Social / First Touch,YTD 2026,3.239875,pct,0.05
+S05b.HM.Paid_Social.Last_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Paid Social / Last Touch,YTD 2026,3.738318,pct,0.05
+S05b.HM.Paid_Social.Linear,"Sales-Qualified Leads credit, % of model column (heatmap)",Paid Social / Linear,YTD 2026,3.517134,pct,0.05
+S05b.HM.Partner_Referral.First_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Partner Referral / First Touch,YTD 2026,16.448598,pct,0.05
+S05b.HM.Partner_Referral.Last_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Partner Referral / Last Touch,YTD 2026,13.208723,pct,0.05
+S05b.HM.Partner_Referral.Linear,"Sales-Qualified Leads credit, % of model column (heatmap)",Partner Referral / Linear,YTD 2026,14.643821,pct,0.05
+S05b.HM.Trade_Shows_Events.First_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Trade Shows & Events / First Touch,YTD 2026,22.928349,pct,0.05
+S05b.HM.Trade_Shows_Events.Last_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Trade Shows & Events / Last Touch,YTD 2026,16.760125,pct,0.05
+S05b.HM.Trade_Shows_Events.Linear,"Sales-Qualified Leads credit, % of model column (heatmap)",Trade Shows & Events / Linear,YTD 2026,19.589823,pct,0.05
+S05b.HM.Webinars.First_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Webinars / First Touch,YTD 2026,13.831776,pct,0.05
+S05b.HM.Webinars.Last_Touch,"Sales-Qualified Leads credit, % of model column (heatmap)",Webinars / Last Touch,YTD 2026,14.018692,pct,0.05
+S05b.HM.Webinars.Linear,"Sales-Qualified Leads credit, % of model column (heatmap)",Webinars / Linear,YTD 2026,14.004154,pct,0.05
+S05b.Offline.First_Touch,Sales-Qualified Leads credited by model,Offline / First Touch,YTD 2026,368,credit,0
+S05b.Offline.Last_Touch,Sales-Qualified Leads credited by model,Offline / Last Touch,YTD 2026,269,credit,0
+S05b.Offline.Linear,Sales-Qualified Leads credited by model,Offline / Linear,YTD 2026,314.416667,credit,0.05
+S05b.Online.First_Touch,Sales-Qualified Leads credited by model,Online / First Touch,YTD 2026,973,credit,0
+S05b.Online.Last_Touch,Sales-Qualified Leads credited by model,Online / Last Touch,YTD 2026,1124,credit,0
+S05b.Online.Linear,Sales-Qualified Leads credited by model,Online / Linear,YTD 2026,1055.55,credit,0.05
+S05b.Partner.First_Touch,Sales-Qualified Leads credited by model,Partner / First Touch,YTD 2026,264,credit,0
+S05b.Partner.Last_Touch,Sales-Qualified Leads credited by model,Partner / Last Touch,YTD 2026,212,credit,0
+S05b.Partner.Linear,Sales-Qualified Leads credited by model,Partner / Linear,YTD 2026,235.033333,credit,0.05
+S05b.Unattributed.First_Touch,Sales-Qualified Leads credited by model,Unattributed / First Touch,YTD 2026,21,credit,0
+S05b.Unattributed.Last_Touch,Sales-Qualified Leads credited by model,Unattributed / Last Touch,YTD 2026,21,credit,0
+S05b.Unattributed.Linear,Sales-Qualified Leads credited by model,Unattributed / Linear,YTD 2026,21,credit,0.05
+S06.Diagnostics.PIPE.2025,Pipeline Value (marketing-sourced),Diagnostics,YTD 2025,30184868.5498,usd,1
+S06.Diagnostics.PIPE.2026,Pipeline Value (marketing-sourced),Diagnostics,YTD 2026,19636926.6251,usd,1
+S06.Diagnostics.PIPE_PER_USD.2025,Pipeline per $,Diagnostics,YTD 2025,40.847622,ratio,0.05
+S06.Diagnostics.PIPE_PER_USD.2026,Pipeline per $,Diagnostics,YTD 2026,28.463765,ratio,0.05
+S06.Diagnostics.SPEND.2026,Marketing Spend,Diagnostics,YTD 2026,689892.10174,usd,1
+S06.Diagnostics.SQL.2026,Sales-Qualified Leads (source campaign),Diagnostics,YTD 2026,783,count,0
+S06.Life_Sciences.PIPE.2025,Pipeline Value (marketing-sourced),Life Sciences,YTD 2025,10701597.9647,usd,1
+S06.Life_Sciences.PIPE.2026,Pipeline Value (marketing-sourced),Life Sciences,YTD 2026,21931885.7927,usd,1
+S06.Life_Sciences.PIPE_PER_USD.2025,Pipeline per $,Life Sciences,YTD 2025,15.684635,ratio,0.05
+S06.Life_Sciences.PIPE_PER_USD.2026,Pipeline per $,Life Sciences,YTD 2026,31.644586,ratio,0.05
+S06.Life_Sciences.SPEND.2026,Marketing Spend,Life Sciences,YTD 2026,693069.143717,usd,1
+S06.Life_Sciences.SQL.2026,Sales-Qualified Leads (source campaign),Life Sciences,YTD 2026,822,count,0
+S06.SUM.PIPE.2026,"Pipeline Value, sum of segment rows",Sum of segments,YTD 2026,41568812.4178,usd,1
+S06.SUM.SPEND.2026,"Marketing Spend, sum of segment rows",Sum of segments,YTD 2026,1382961.245457,usd,1
+S06.SUM.SQL.2026,"Sales-Qualified Leads, sum of segment rows (incl. Unattributed)",Sum of segments,YTD 2026,1626,count,0
+S06.Unattributed.SQL.2026,Sales-Qualified Leads (source campaign),Unattributed,YTD 2026,21,count,0
+S07.Americas.PIPE,Pipeline Value (marketing-sourced),Americas,YTD 2026,14737900,usd,1
+S07.Americas.PIPE_PER_USD,Pipeline per $,Americas,YTD 2026,42.004882,ratio,0.05
+S07.Americas.SPEND,Marketing Spend,Americas,YTD 2026,350861.6,usd,1
+S07.Asia.PIPE,Pipeline Value (marketing-sourced),Asia,YTD 2026,9687989.6,usd,1
+S07.Asia.PIPE_PER_USD,Pipeline per $,Asia,YTD 2026,23.726462,ratio,0.05
+S07.Asia.SPEND,Marketing Spend,Asia,YTD 2026,408320.03,usd,1
+S07.Europe.PIPE,Pipeline Value (marketing-sourced),Europe,YTD 2026,12485085.5968,usd,1
+S07.Europe.PIPE_PER_USD,Pipeline per $,Europe,YTD 2026,24.808409,ratio,0.05
+S07.Europe.SPEND,Marketing Spend,Europe,YTD 2026,503260.225457,usd,1
+S07.Global.PIPE,Pipeline Value (marketing-sourced),Global,YTD 2026,4657837.221,usd,1
+S07.Global.PIPE_PER_USD,Pipeline per $,Global,YTD 2026,38.648032,ratio,0.05
+S07.Global.SPEND,Marketing Spend,Global,YTD 2026,120519.39,usd,1
+S08.First_Touch.EXCL_UNATTR.YTD_2026,Attributed Pipeline excl. Unattributed (= marketing-sourced pipeline),First Touch,YTD 2026,41568812.4178,usd,1
+S08.First_Touch.INCL_UNATTR.ALL,"Attributed Pipeline incl. Unattributed (= total pipeline, all opportunities)",First Touch,All time,222698327.9869,usd,1
+S08.First_Touch.INCL_UNATTR.YTD_2026,"Attributed Pipeline incl. Unattributed (= total pipeline, all opportunities)",First Touch,YTD 2026,67971860.5418,usd,1
+S08.Last_Touch.EXCL_UNATTR.YTD_2026,Attributed Pipeline excl. Unattributed (= marketing-sourced pipeline),Last Touch,YTD 2026,41568812.4178,usd,1
+S08.Last_Touch.INCL_UNATTR.ALL,"Attributed Pipeline incl. Unattributed (= total pipeline, all opportunities)",Last Touch,All time,222698327.9869,usd,1
+S08.Last_Touch.INCL_UNATTR.YTD_2026,"Attributed Pipeline incl. Unattributed (= total pipeline, all opportunities)",Last Touch,YTD 2026,67971860.5418,usd,1
+S08.Linear.EXCL_UNATTR.YTD_2026,Attributed Pipeline excl. Unattributed (= marketing-sourced pipeline),Linear,YTD 2026,41568812.4178,usd,1
+S08.Linear.INCL_UNATTR.ALL,"Attributed Pipeline incl. Unattributed (= total pipeline, all opportunities)",Linear,All time,222698327.9869,usd,1
+S08.Linear.INCL_UNATTR.YTD_2026,"Attributed Pipeline incl. Unattributed (= total pipeline, all opportunities)",Linear,YTD 2026,67971860.5418,usd,1

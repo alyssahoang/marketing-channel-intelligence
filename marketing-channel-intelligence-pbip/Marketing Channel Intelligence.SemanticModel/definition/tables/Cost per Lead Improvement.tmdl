@@ -1,0 +1,20 @@
+/// What-if Scenario 2: leads per $ improvement, -20% to +30% (applies to the whole budget).
+table 'Cost per Lead Improvement'
+	lineageTag: 6b7a8e18-da3d-4551-9fe8-630ac6693c7e
+
+	column 'Cost per Lead Improvement'
+		dataType: int64
+		formatString: +0"%";-0"%";0"%"
+		lineageTag: fa2ef4b1-1f32-4425-a68a-a60671632913
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Cost per Lead Improvement' = calculated
+		mode: import
+		source = GENERATESERIES(-20, 30, 1)
+

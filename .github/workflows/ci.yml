@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"  # Fabric's Python notebook runtime
+      - run: uv sync --extra dev --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+
+  pipeline:
+    # Generates the seeded sources, runs bronze -> silver -> gold -> validate, and the unit tests.
+    # A failed data-quality gate or a moved total fails the build.
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --extra dev --locked
+      - name: Generate synthetic sources (seed 42)
+        run: uv run python src/generate_sources.py
+      - name: Tests (CRM API client + pipeline gates and totals)
+        run: uv run pytest
+      - name: Pipeline run with data-quality gates
+        run: uv run python src/medallion.py
+      - name: Totals unchanged
+        run: git diff --exit-code data/expected_totals.json

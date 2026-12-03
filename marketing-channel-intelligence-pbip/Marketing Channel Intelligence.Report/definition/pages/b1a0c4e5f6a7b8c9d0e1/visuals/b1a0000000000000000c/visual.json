@@ -1,0 +1,268 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "name": "b1a0000000000000000c",
+  "position": {
+    "x": 20,
+    "y": 330,
+    "z": 3000,
+    "height": 150,
+    "width": 1880,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "CPL CY"
+                }
+              },
+              "queryRef": "_Measures.CPL CY",
+              "nativeQueryRef": "CPL CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "CPL PP"
+                }
+              },
+              "queryRef": "_Measures.CPL PP",
+              "nativeQueryRef": "CPL PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "CPQL CY"
+                }
+              },
+              "queryRef": "_Measures.CPQL CY",
+              "nativeQueryRef": "CPQL CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "CPQL PP"
+                }
+              },
+              "queryRef": "_Measures.CPQL PP",
+              "nativeQueryRef": "CPQL PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Qualification Rate CY"
+                }
+              },
+              "queryRef": "_Measures.Qualification Rate CY",
+              "nativeQueryRef": "Qualification Rate CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Qualification Rate PP"
+                }
+              },
+              "queryRef": "_Measures.Qualification Rate PP",
+              "nativeQueryRef": "Qualification Rate PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Marketing ROI CY"
+                }
+              },
+              "queryRef": "_Measures.Marketing ROI CY",
+              "nativeQueryRef": "Marketing ROI CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Marketing ROI PP"
+                }
+              },
+              "queryRef": "_Measures.Marketing ROI PP",
+              "nativeQueryRef": "Marketing ROI PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "QL-to-Opportunity Rate CY"
+                }
+              },
+              "queryRef": "_Measures.QL-to-Opportunity Rate CY",
+              "nativeQueryRef": "QL-to-Opportunity Rate CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "QL-to-Opportunity Rate PP"
+                }
+              },
+              "queryRef": "_Measures.QL-to-Opportunity Rate PP",
+              "nativeQueryRef": "QL-to-Opportunity Rate PP"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Attributed Pipeline per $ CY"
+                }
+              },
+              "queryRef": "_Measures.Attributed Pipeline per $ CY",
+              "nativeQueryRef": "Attributed Pipeline per $ CY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Attributed Pipeline per $ PP"
+                }
+              },
+              "queryRef": "_Measures.Attributed Pipeline per $ PP",
+              "nativeQueryRef": "Attributed Pipeline per $ PP"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'QA 3 · Page 2 cards'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# Insights Assistant (ai/ask_mci). The web UI, the REST executor and the eval use the standard library only.
+anthropic>=2.16,<3   # 2.x sends API version 2026-10-21; Claude Haiku 5.5, strict tools, output_config
+azure-identity>=1.19,<2   # hosted Power BI token: managed identity or service principal (ASK_MCI_PBI_AUTH=identity)
+pytest>=8.0          # offline unit tests (ai/ask_mci/tests); left out of the Azure package by deploy_azure.ps1

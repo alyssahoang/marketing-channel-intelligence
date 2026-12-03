@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "Fluent2-CY26SU08",
+      "reportVersionAtImport": {
+        "visual": "2.12.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "MCI-Theme.json",
+      "reportVersionAtImport": {
+        "visual": "2.12.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          },
+          "visible": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "Fluent2-CY26SU08",
+          "path": "BaseThemes/Fluent2-CY26SU08.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "b5-attr-tooltip.png",
+          "path": "b5-attr-tooltip.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5-filter-panel.png",
+          "path": "b5-filter-panel.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5-guide-p1-kg.png",
+          "path": "b5-guide-p1-kg.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5-guide-p1-rg.png",
+          "path": "b5-guide-p1-rg.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5-guide-p2-kg.png",
+          "path": "b5-guide-p2-kg.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5-guide-p2-rg.png",
+          "path": "b5-guide-p2-rg.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5-guide-p3-kg.png",
+          "path": "b5-guide-p3-kg.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5-guide-p3-rg.png",
+          "path": "b5-guide-p3-rg.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg-p1-overview.png",
+          "path": "bg-p1-overview.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg-p2-channel.png",
+          "path": "bg-p2-channel.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg-p3-projection.png",
+          "path": "bg-p3-projection.png",
+          "type": "Image"
+        },
+        {
+          "name": "MCI-Theme.json",
+          "path": "MCI-Theme.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "world-countries.json",
+          "path": "world-countries.json",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "linguisticSchemaSyncVersion": 2
+}

@@ -1,0 +1,120 @@
+/// CRM lead (one row per distinct lead). Created date active, qualified date inactive (USERELATIONSHIP).
+table Fact_Lead
+	lineageTag: 78c297af-bea4-45f1-ab20-7774aa2926b3
+
+	column 'Lead Key'
+		dataType: string
+		isHidden
+		lineageTag: 575aeb75-56c7-4309-bf3c-48b0df42fa02
+		summarizeBy: none
+		sourceColumn: Lead Key
+
+	column 'Account Key'
+		dataType: string
+		isHidden
+		lineageTag: 63515b4d-f3ba-44ed-b9ac-a50fe4ac4ec1
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	/// Source campaign
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: 58942c35-6cb4-421b-9f1a-daa7476963f2
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	column 'Opportunity Key'
+		dataType: string
+		isHidden
+		lineageTag: 3772b695-deee-49f6-a2f2-93d4a80768cc
+		summarizeBy: none
+		sourceColumn: Opportunity Key
+
+	column 'Created Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 00103a71-b19b-44e6-9657-d924b62c5308
+		summarizeBy: none
+		sourceColumn: Created Date
+
+	/// Set when Sales qualifies the lead (Sales-Qualified Lead)
+	column 'Qualified Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 981d2b67-f40b-4572-890c-24d3b7c267a4
+		summarizeBy: none
+		sourceColumn: Qualified Date
+
+	column Status
+		dataType: string
+		lineageTag: 1936aec0-3040-4cf1-8907-4f400fd53475
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Is Qualified'
+		dataType: boolean
+		lineageTag: d36bab45-5043-46e8-9e7b-bbf55befe459
+		summarizeBy: none
+		sourceColumn: Is Qualified
+
+	column 'Is Converted'
+		dataType: boolean
+		lineageTag: 155bbee7-7318-4bc9-bb4f-4ed130e33d41
+		summarizeBy: none
+		sourceColumn: Is Converted
+
+	column 'Opportunity Created Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: edc7e993-6b1c-425a-9f1a-0fd559a28fab
+		summarizeBy: none
+		sourceColumn: Opportunity Created Date
+
+	/// Qualified lead whose opportunity was created within 60 days of qualification (QL-to-Opportunity Rate)
+	column 'Converted Within 60 Days'
+		dataType: boolean
+		lineageTag: 04eb4a83-24d9-4b44-97d5-b30dae0291c0
+		summarizeBy: none
+		sourceColumn: Converted Within 60 Days
+
+	/// Opportunities / No opportunity yet (Sankey middle step)
+	column 'Opportunity Flow'
+		dataType: string
+		lineageTag: 6f41fe78-e80c-4d74-ab96-23ff5196d6f5
+		summarizeBy: none
+		sourceColumn: Opportunity Flow
+
+	/// Closed-Won, Closed-Lost, Still open, No opportunity yet: outcome as of the data date
+	column 'Lead Outcome'
+		dataType: string
+		lineageTag: e7c8c7ff-cba3-455f-9431-7017ad8cc00f
+		summarizeBy: none
+		sourceColumn: Lead Outcome
+		sortByColumn: 'Lead Outcome Sort'
+
+	column 'Lead Outcome Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 88d85b85-6712-44e4-a2c1-87566336124a
+		summarizeBy: none
+		sourceColumn: Lead Outcome Sort
+
+	partition Fact_Lead = m
+		mode: import
+		source =
+				let
+				    Source = #"Stg Lead",
+				    Opportunities = Table.SelectColumns(#"Stg Opportunity", {"opportunity_id", "created_date", "stage"}),
+				    #"Merged opportunity" = Table.NestedJoin(Source, {"opportunity_id"}, Opportunities, {"opportunity_id"}, "Opp", JoinKind.LeftOuter),
+				    #"Expanded opportunity" = Table.ExpandTableColumn(#"Merged opportunity", "Opp", {"created_date", "stage"}, {"Opportunity Created Date", "Opportunity Stage"}),
+				    #"Added 60-day conversion" = Table.AddColumn(#"Expanded opportunity", "Converted Within 60 Days", each [qualified_date] <> null and [Opportunity Created Date] <> null and [Opportunity Created Date] <= Date.AddDays([qualified_date], 60), type logical),
+				    #"Added opportunity flow" = Table.AddColumn(#"Added 60-day conversion", "Opportunity Flow", each if [Opportunity Stage] = null then "No opportunity yet" else "Opportunities", type text),
+				    #"Added lead outcome" = Table.AddColumn(#"Added opportunity flow", "Lead Outcome", each if [Opportunity Stage] = null then "No opportunity yet" else if [Opportunity Stage] = "Closed Won" then "Closed-Won" else if [Opportunity Stage] = "Closed Lost" then "Closed-Lost" else "Still open", type text),
+				    #"Added outcome sort" = Table.AddColumn(#"Added lead outcome", "Lead Outcome Sort", each if [Lead Outcome] = "Closed-Won" then 1 else if [Lead Outcome] = "Closed-Lost" then 2 else if [Lead Outcome] = "Still open" then 3 else 4, Int64.Type),
+				    #"Removed unused columns" = Table.RemoveColumns(#"Added outcome sort", {"lead_source_channel", "Opportunity Stage"}),
+				    #"Renamed columns" = Table.RenameColumns(#"Removed unused columns", {{"lead_id", "Lead Key"}, {"account_id", "Account Key"}, {"created_date", "Created Date"}, {"source_campaign_id", "Campaign Key"}, {"status", "Status"}, {"is_qualified", "Is Qualified"}, {"qualified_date", "Qualified Date"}, {"is_converted", "Is Converted"}, {"opportunity_id", "Opportunity Key"}})
+				in
+				    #"Renamed columns"
+

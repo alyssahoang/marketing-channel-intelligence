@@ -1,0 +1,20 @@
+/// What-if: new share of the YTD budget for Paid Social, 0-60%. Unfiltered = the channel's YTD spend share.
+table 'Share Paid Social'
+	lineageTag: 5f6c5026-62eb-48f2-bb6f-cd17e88b36c1
+
+	column 'Share Paid Social'
+		dataType: int64
+		formatString: 0"%"
+		lineageTag: 1b9323fb-6534-4a8d-b908-474fee013ffe
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Share Paid Social' = calculated
+		mode: import
+		source = GENERATESERIES(0, 60, 1)
+

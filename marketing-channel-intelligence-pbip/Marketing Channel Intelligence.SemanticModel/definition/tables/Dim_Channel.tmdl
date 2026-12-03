@@ -1,0 +1,71 @@
+/// Marketing channel (8 channels plus the Unattributed bucket) with the owner's reporting groups.
+table Dim_Channel
+	lineageTag: 17367239-3dcf-474f-a558-379246262de6
+
+	column Channel
+		dataType: string
+		lineageTag: 3cbd7dc7-7651-4fb9-aee5-d0e60f56bbdb
+		summarizeBy: none
+		sourceColumn: Channel
+		sortByColumn: 'Channel Sort'
+
+	/// Short label: Trade Shows for Trade Shows & Events
+	column 'Channel Short'
+		dataType: string
+		lineageTag: ca7d1797-817f-47b0-81f8-224943de8eda
+		summarizeBy: none
+		sourceColumn: Channel Short
+		sortByColumn: 'Channel Sort'
+
+	column 'Channel Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6858e8e6-ce43-43e1-90cf-1180589bb18a
+		summarizeBy: none
+		sourceColumn: Channel Sort
+
+	/// Online, Offline (Trade Shows & Events), Partner (Partner Referral); Unattributed last
+	column 'Channel Group'
+		dataType: string
+		lineageTag: 62f3b43e-b5d3-44ef-9d10-e2516c1aeead
+		summarizeBy: none
+		sourceColumn: Channel Group
+		sortByColumn: 'Channel Group Sort'
+
+	column 'Channel Group Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 75571948-96df-42a4-abe3-1cbdec305a04
+		summarizeBy: none
+		sourceColumn: Channel Group Sort
+
+	/// Gold channel_group as delivered: Online, Offline, Partner from Fabric; the local CSVs still hold Paid Media, Owned & Partner, Events. Reports use Channel Group
+	column 'Channel Category'
+		dataType: string
+		lineageTag: b0d849f2-2f6e-4b39-bcbf-53ad46e2a617
+		summarizeBy: none
+		sourceColumn: Channel Category
+
+	/// Paid Search, Paid Social, Display: the platforms that report impressions and clicks
+	column 'Is Paid Media'
+		dataType: boolean
+		lineageTag: 1f4a6b38-45bc-4e49-aa81-b1a6d3c262b7
+		summarizeBy: none
+		sourceColumn: Is Paid Media
+
+	partition Dim_Channel = m
+		mode: import
+		source =
+				let
+				    Source = fnReadCsv("dim_channel.csv"),
+				    #"Changed types" = Table.TransformColumnTypes(Source, {{"sort_order", Int64.Type}}, "en-US"),
+				    #"Added channel group" = Table.AddColumn(#"Changed types", "Channel Group", each if [channel] = "Unattributed" then "Unattributed" else if [channel] = "Trade Shows & Events" then "Offline" else if [channel] = "Partner Referral" then "Partner" else "Online", type text),
+				    #"Added group sort" = Table.AddColumn(#"Added channel group", "Channel Group Sort", each if [Channel Group] = "Online" then 1 else if [Channel Group] = "Offline" then 2 else if [Channel Group] = "Partner" then 3 else 9, Int64.Type),
+				    #"Added short name" = Table.AddColumn(#"Added group sort", "Channel Short", each if [channel] = "Trade Shows & Events" then "Trade Shows" else [channel], type text),
+				    #"Added paid media flag" = Table.AddColumn(#"Added short name", "Is Paid Media", each List.Contains({"Paid Search", "Paid Social", "Display"}, [channel]), type logical),
+				    #"Renamed columns" = Table.RenameColumns(#"Added paid media flag", {{"channel", "Channel"}, {"channel_group", "Channel Category"}, {"sort_order", "Channel Sort"}})
+				in
+				    #"Renamed columns"
+

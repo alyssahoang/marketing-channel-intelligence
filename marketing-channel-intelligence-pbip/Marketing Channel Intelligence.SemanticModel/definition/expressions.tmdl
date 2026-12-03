@@ -1,0 +1,118 @@
+expression DataFolder = "C:\local_projects\mkt-channel-intelligence\data\lakehouse\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 358ed379-d339-4dda-b56b-5bd1e19a0a92
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Reads one gold table. Source = Local: the CSV from DataFolder (every column text). Source = Fabric: dbo.<table> from the lakehouse SQL endpoint, buffered, with null text as "" like the CSV, so the typing steps downstream run unchanged. One data source per mode, so the merges need no privacy prompt.
+expression fnReadCsv =
+		(FileName as text) as table =>
+		let
+		    FromFolder = () =>
+		        let
+		            Files = Folder.Files(DataFolder),
+		            #"Picked the file" = Files{[Name = FileName]}[Content],
+		            #"Parsed the CSV" = Csv.Document(#"Picked the file", [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		            #"Promoted headers" = Table.PromoteHeaders(#"Parsed the CSV", [PromoteAllScalars = true])
+		        in
+		            #"Promoted headers",
+		    FromFabric = () =>
+		        let
+		            Database = Sql.Database(FabricSqlEndpoint, FabricDatabase),
+		            #"Picked the table" = Database{[Schema = "dbo", Item = Text.BeforeDelimiter(FileName, ".csv")]}[Data],
+		            Buffered = Table.Buffer(#"Picked the table"),
+		            TextColumns = Table.SelectRows(Table.Schema(Buffered), each [Kind] = "text")[Name],
+		            #"Null text as empty" = Table.TransformColumns(Buffered, List.Transform(TextColumns, (c) => {c, (v) => if v = null then "" else v, type text}))
+		        in
+		            #"Null text as empty"
+		in
+		    if Source = "Fabric" then FromFabric() else FromFolder()
+	lineageTag: 908d6c9f-75cd-4f77-98a4-38795e94077c
+	queryGroup: Parameters
+
+/// Gold dim_campaign, typed.
+expression 'Stg Campaign' =
+		let
+		    Source = fnReadCsv("dim_campaign.csv"),
+		    #"Replaced empty text with null" = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {"campaign_type", "start_date", "end_date"}),
+		    #"Changed types" = Table.TransformColumnTypes(#"Replaced empty text with null", {{"start_date", type date}, {"end_date", type date}}, "en-US")
+		in
+		    #"Changed types"
+	lineageTag: 12c50a28-f0e3-4cf6-a160-fba0d18e2406
+	queryGroup: Staging
+
+/// Gold fact_lead, typed.
+expression 'Stg Lead' =
+		let
+		    Source = fnReadCsv("fact_lead.csv"),
+		    #"Replaced empty text with null" = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {"account_id", "qualified_date", "opportunity_id", "lead_source_channel"}),
+		    #"Changed types" = Table.TransformColumnTypes(#"Replaced empty text with null", {{"created_date", type date}, {"qualified_date", type date}, {"is_qualified", type logical}, {"is_converted", type logical}}, "en-US")
+		in
+		    #"Changed types"
+	lineageTag: 1b9b6992-ad5d-46d6-a389-432c4141d09f
+	queryGroup: Staging
+
+/// Gold fact_opportunity, typed.
+expression 'Stg Opportunity' =
+		let
+		    Source = fnReadCsv("fact_opportunity.csv"),
+		    #"Replaced empty text with null" = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {"lead_id", "account_id"}),
+		    #"Changed types" = Table.TransformColumnTypes(#"Replaced empty text with null", {{"created_date", type date}, {"close_date", type date}, {"is_closed", type logical}, {"is_won", type logical}, {"amount_usd", type number}, {"billed_revenue_usd", type number}}, "en-US")
+		in
+		    #"Changed types"
+	lineageTag: 0de921b5-5e91-4596-8d51-ac8454e159b3
+	queryGroup: Staging
+
+/// Gold fact_revenue (ERP billing lines), typed.
+expression 'Stg Revenue' =
+		let
+		    Source = fnReadCsv("fact_revenue.csv"),
+		    #"Replaced empty text with null" = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {"account_id", "opportunity_id"}),
+		    #"Changed types" = Table.TransformColumnTypes(#"Replaced empty text with null", {{"billing_date", type date}, {"net_usd", type number}}, "en-US")
+		in
+		    #"Changed types"
+	lineageTag: 876b1251-324a-4ede-93c1-304b81820e5d
+	queryGroup: Staging
+
+/// Gold fact_attribution (opportunity x campaign x model), typed.
+expression 'Stg Attribution' =
+		let
+		    Source = fnReadCsv("fact_attribution.csv"),
+		    #"Replaced empty text with null" = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {}),
+		    #"Changed types" = Table.TransformColumnTypes(#"Replaced empty text with null", {{"opp_created_date", type date}, {"opp_close_date", type date}, {"weight", type number}, {"attributed_pipeline_usd", type number}, {"attributed_revenue_usd", type number}, {"attributed_won_opps", type number}}, "en-US")
+		in
+		    #"Changed types"
+	lineageTag: c68e9b99-18e0-4bd6-92a2-74c9e595b8ab
+	queryGroup: Staging
+
+/// Gold fact_touch (resolved marketing touches), typed. Feeds Fact_QL Credit only.
+expression 'Stg Touch' =
+		let
+		    Source = fnReadCsv("fact_touch.csv"),
+		    #"Replaced empty text with null" = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {}),
+		    #"Changed types" = Table.TransformColumnTypes(#"Replaced empty text with null", {{"touch_date", type date}}, "en-US")
+		in
+		    #"Changed types"
+	lineageTag: 8f265e44-fbfd-4eeb-b0e3-8c3982daed8b
+	queryGroup: Staging
+
+/// Where the gold tables load from: Fabric (lakehouse SQL endpoint, dbo schema) or Local (the CSVs in DataFolder).
+expression Source = "Fabric" meta [IsParameterQuery=true, List={"Local", "Fabric"}, DefaultValue="Local", Type="Text", IsParameterQueryRequired=true]
+	lineageTag: bd531a48-8e93-41e5-a66b-3625f331783f
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// SQL analytics endpoint of lakehouse lh_mci (workspace " MCI-Portfolio").
+expression FabricSqlEndpoint = "cs2ewyf3qkpetmo5z6r3v7j2lq-s6rg3g7fwtvullk7qhj4wordsy.datawarehouse.fabric.microsoft.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d8405065-e912-49a5-ad34-5b1658b1b80f
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+expression FabricDatabase = "lh_mci" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 017a920e-ac96-434b-a8e5-a6ff33b09924
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+

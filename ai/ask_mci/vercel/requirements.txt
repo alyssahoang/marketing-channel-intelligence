@@ -1,0 +1,3 @@
+# Insights Assistant on Vercel: only what the hosted path needs. The web UI, the fixture executor and the
+# Power BI client-secret token use the standard library; azure-identity is not needed (no managed identity).
+anthropic>=2.16,<3

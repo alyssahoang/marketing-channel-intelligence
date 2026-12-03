@@ -1,0 +1,23 @@
+/// Volume / Rates buttons of the Page 2 paid-media funnel (disconnected); read by [Paid Media Funnel SVG].
+table 'Paid View'
+	lineageTag: 954b5789-455b-5acf-bacf-c44f7e5bcf2c
+
+	column 'Paid View'
+		dataType: string
+		lineageTag: 6ad6551d-2969-5b40-84c2-95192d392908
+		summarizeBy: none
+		sourceColumn: [Paid View]
+		sortByColumn: 'Paid View Sort'
+
+	column 'Paid View Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a71877ab-671b-5c1d-9f3f-6da851858d47
+		summarizeBy: none
+		sourceColumn: [Paid View Sort]
+
+	partition 'Paid View' = calculated
+		mode: import
+		source = DATATABLE("Paid View", STRING, "Paid View Sort", INTEGER, {{"Volume", 1}, {"Rates", 2}})
+

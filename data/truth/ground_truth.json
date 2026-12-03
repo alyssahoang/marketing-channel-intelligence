@@ -1,0 +1,122 @@
+{
+  "generated_with_seed": 42,
+  "period": [
+    "2023-12-01",
+    "2026-11-30"
+  ],
+  "totals": {
+    "spend_usd": 4589793.64,
+    "leads": 29897,
+    "qualified_leads": 5150,
+    "opportunities": 3497,
+    "won_opportunities": 922,
+    "pipeline_usd": 222698327.99,
+    "billed_revenue_usd": 54886690.57
+  },
+  "sourced_by_channel": {
+    "Paid Search": {
+      "leads": 4578.0,
+      "qualified_leads": 827.0,
+      "opportunities": 308.0,
+      "won_opportunities": 61.0,
+      "pipeline_usd": 12395394.51,
+      "revenue_usd": 2389422.12,
+      "spend_usd": 923491.42
+    },
+    "Paid Social": {
+      "leads": 7676.0,
+      "qualified_leads": 177.0,
+      "opportunities": 51.0,
+      "won_opportunities": 12.0,
+      "pipeline_usd": 1298336.7,
+      "revenue_usd": 282777.4,
+      "spend_usd": 458204.86
+    },
+    "Display": {
+      "leads": 2655.0,
+      "qualified_leads": 335.0,
+      "opportunities": 93.0,
+      "won_opportunities": 22.0,
+      "pipeline_usd": 2279251.0,
+      "revenue_usd": 615466.83,
+      "spend_usd": 507099.55
+    },
+    "Email Nurture": {
+      "leads": 3450.0,
+      "qualified_leads": 646.0,
+      "opportunities": 247.0,
+      "won_opportunities": 59.0,
+      "pipeline_usd": 8838807.04,
+      "revenue_usd": 1833992.05,
+      "spend_usd": 314889.68
+    },
+    "Webinars": {
+      "leads": 1993.0,
+      "qualified_leads": 639.0,
+      "opportunities": 303.0,
+      "won_opportunities": 99.0,
+      "pipeline_usd": 18322412.93,
+      "revenue_usd": 5207655.2,
+      "spend_usd": 278663.1
+    },
+    "Trade Shows & Events": {
+      "leads": 3978.0,
+      "qualified_leads": 1197.0,
+      "opportunities": 496.0,
+      "won_opportunities": 140.0,
+      "pipeline_usd": 58063665.93,
+      "revenue_usd": 15463488.48,
+      "spend_usd": 1425254.99
+    },
+    "Organic & Content": {
+      "leads": 4095.0,
+      "qualified_leads": 584.0,
+      "opportunities": 201.0,
+      "won_opportunities": 46.0,
+      "pipeline_usd": 8214359.49,
+      "revenue_usd": 1646731.93,
+      "spend_usd": 284407.37
+    },
+    "Partner Referral": {
+      "leads": 1472.0,
+      "qualified_leads": 745.0,
+      "opportunities": 399.0,
+      "won_opportunities": 101.0,
+      "pipeline_usd": 22397155.41,
+      "revenue_usd": 4690303.17,
+      "spend_usd": 397782.68
+    },
+    "Sales-sourced (no marketing touch)": {
+      "opportunities": 1399.0,
+      "won_opportunities": 382.0,
+      "pipeline_usd": 90888944.98,
+      "revenue_usd": 22756853.37,
+      "spend_usd": 0.0,
+      "leads": 0.0,
+      "qualified_leads": 0.0
+    }
+  },
+  "row_counts": {
+    "accounts": 1500,
+    "campaigns": 94,
+    "people": 29897,
+    "touches": 80117,
+    "opportunities": 3497,
+    "billing_lines": 1205,
+    "erp_cost_postings": 402,
+    "paid_media_rows": 11669,
+    "duplicate_contacts": 869,
+    "contacts": 29592,
+    "activities": 71265
+  },
+  "planted_defects": {
+    "identity_mismatch_leads": 609,
+    "missing_opp_ref_orders": 18,
+    "eloqua_duplicate_contacts": 869,
+    "linkedin_campaigns_without_code": 6,
+    "crm_accounts_region_null": 107,
+    "crm_accounts_tax_id_missing": 79,
+    "erp_billed_customers_unmatchable": 4,
+    "erp_billed_customers": 663
+  }
+}

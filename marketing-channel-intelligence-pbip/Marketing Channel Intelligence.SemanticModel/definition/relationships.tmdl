@@ -1,0 +1,111 @@
+relationship f81f4951-1352-589b-aada-00ff6455dd77
+	fromColumn: Fact_Spend.'Spend Date'
+	toColumn: Dim_Date.Date
+
+relationship e45be708-6415-5783-ab83-4d44c9810529
+	fromColumn: Fact_Spend.'Campaign Key'
+	toColumn: Dim_Campaign.'Campaign Key'
+
+relationship b1b29aa0-1541-5057-aed3-345808f4c53f
+	fromColumn: Fact_Lead.'Created Date'
+	toColumn: Dim_Date.Date
+
+relationship 8204217c-df92-547c-a82b-543903a1501e
+	isActive: false
+	fromColumn: Fact_Lead.'Qualified Date'
+	toColumn: Dim_Date.Date
+
+relationship 827c80f7-9c3d-5b0e-937e-8742829db79c
+	fromColumn: Fact_Lead.'Campaign Key'
+	toColumn: Dim_Campaign.'Campaign Key'
+
+relationship 6dc48456-1619-5c9a-8852-bf0ba1305497
+	fromColumn: Fact_Lead.'Account Key'
+	toColumn: Dim_Account.'Account Key'
+
+relationship 2c0d8610-fbad-56e2-9e19-05529861a65e
+	fromColumn: Fact_Opportunity.'Created Date'
+	toColumn: Dim_Date.Date
+
+relationship ae778d1a-b17a-5aef-bf4c-c1f60ea53ba6
+	isActive: false
+	fromColumn: Fact_Opportunity.'Close Date'
+	toColumn: Dim_Date.Date
+
+relationship d28686de-c7e8-57d3-9f5d-d533d52dae0c
+	fromColumn: Fact_Opportunity.'Campaign Key'
+	toColumn: Dim_Campaign.'Campaign Key'
+
+relationship ca57cc4c-949e-55b2-b4de-a6edfc8fcb33
+	fromColumn: Fact_Opportunity.'Account Key'
+	toColumn: Dim_Account.'Account Key'
+
+relationship 10599cc0-db25-5fbf-94f2-77f3ff682224
+	fromColumn: Fact_Revenue.'Billing Date'
+	toColumn: Dim_Date.Date
+
+relationship 24987ae1-544e-5ce6-ac71-89f8095a978c
+	fromColumn: Fact_Revenue.'Campaign Key'
+	toColumn: Dim_Campaign.'Campaign Key'
+
+relationship cadc64be-134b-5261-9936-cc869831e35a
+	fromColumn: Fact_Revenue.'Account Key'
+	toColumn: Dim_Account.'Account Key'
+
+relationship 8491eaa3-3e69-52a6-b6e8-fd32cd7046ef
+	fromColumn: Fact_Attribution.'Opp Created Date'
+	toColumn: Dim_Date.Date
+
+relationship 7b64bb13-fdc9-5af6-bafd-93f5f693c4a1
+	isActive: false
+	fromColumn: Fact_Attribution.'Opp Close Date'
+	toColumn: Dim_Date.Date
+
+relationship e4ce0617-7064-5241-8e1e-1c1f7921b5e7
+	fromColumn: Fact_Attribution.'Campaign Key'
+	toColumn: Dim_Campaign.'Campaign Key'
+
+relationship f6bc6ebc-9bab-55c1-91f9-e124193870e5
+	fromColumn: Fact_Attribution.'Account Key'
+	toColumn: Dim_Account.'Account Key'
+
+relationship 35806c28-88a4-5b16-af43-76f6ab357fd7
+	fromColumn: Fact_Attribution.'Attribution Model'
+	toColumn: 'Dim_Attribution Model'.'Attribution Model'
+
+relationship 4b54c7bc-ea12-5671-96a8-baccac47b731
+	fromColumn: 'Fact_Attributed Revenue'.'Billing Date'
+	toColumn: Dim_Date.Date
+
+relationship e3d93732-c85e-5adc-929f-5f87d81a12d6
+	fromColumn: 'Fact_Attributed Revenue'.'Campaign Key'
+	toColumn: Dim_Campaign.'Campaign Key'
+
+relationship 6a3dd104-9f67-5934-a3b7-a2ce65b36cca
+	fromColumn: 'Fact_Attributed Revenue'.'Account Key'
+	toColumn: Dim_Account.'Account Key'
+
+relationship 621691ef-9bc8-5905-ae89-776c9f7a93c5
+	fromColumn: 'Fact_Attributed Revenue'.'Attribution Model'
+	toColumn: 'Dim_Attribution Model'.'Attribution Model'
+
+relationship 29a93c8e-0dff-56cc-8e51-4944cf2cac54
+	fromColumn: 'Fact_QL Credit'.'Qualified Date'
+	toColumn: Dim_Date.Date
+
+relationship fc97cd6a-fe90-5cc3-82d6-288e9701a7c6
+	fromColumn: 'Fact_QL Credit'.'Campaign Key'
+	toColumn: Dim_Campaign.'Campaign Key'
+
+relationship 99a2e309-9853-5a2e-8ac2-1f5d4f27c8de
+	fromColumn: 'Fact_QL Credit'.'Account Key'
+	toColumn: Dim_Account.'Account Key'
+
+relationship 14a56104-be85-5f4f-8152-e45218e79a39
+	fromColumn: 'Fact_QL Credit'.'Attribution Model'
+	toColumn: 'Dim_Attribution Model'.'Attribution Model'
+
+relationship a86c71f0-1028-58f9-9946-a6f0087b9240
+	fromColumn: Dim_Campaign.Channel
+	toColumn: Dim_Channel.Channel
+

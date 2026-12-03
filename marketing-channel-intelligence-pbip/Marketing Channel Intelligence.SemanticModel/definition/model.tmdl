@@ -1,0 +1,56 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Parameters
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Staging
+
+	annotation PBI_QueryGroupOrder = 1
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["Dim_Date","Dim_Channel","Dim_Campaign","Dim_Account","Dim_Attribution Model","Fact_Spend","Fact_Lead","Fact_Opportunity","Fact_Revenue","Fact_Attribution","Fact_Attributed Revenue","Fact_QL Credit","DataFolder","fnReadCsv","Stg Campaign","Stg Lead","Stg Opportunity","Stg Revenue","Stg Attribution","Stg Touch","Source","FabricSqlEndpoint","FabricDatabase"]
+
+ref table _Measures
+ref table Dim_Date
+ref table Dim_Channel
+ref table Dim_Campaign
+ref table Dim_Account
+ref table 'Dim_Attribution Model'
+ref table Fact_Spend
+ref table Fact_Lead
+ref table Fact_Opportunity
+ref table Fact_Revenue
+ref table Fact_Attribution
+ref table 'Fact_Attributed Revenue'
+ref table 'Fact_QL Credit'
+ref table Year
+ref table Compare
+ref table Metric
+ref table 'Rank By'
+ref table 'Share Trade Shows'
+ref table 'Share Paid Search'
+ref table 'Share Display'
+ref table 'Share Paid Social'
+ref table 'Share Partner Referral'
+ref table 'Share Email Nurture'
+ref table 'Share Webinars'
+ref table 'Share Organic & Content'
+ref table 'Cost per Lead Improvement'
+ref table 'Lead Quality'
+ref table 'Map Region'
+ref table 'Paid View'
+
+ref cultureInfo en-US
+

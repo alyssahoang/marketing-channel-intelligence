@@ -1,0 +1,66 @@
+/// CRM account (customer), with country and region for the map.
+table Dim_Account
+	lineageTag: 8099f5d2-cba4-49a7-a918-35fb4a8e3357
+
+	column 'Account Key'
+		dataType: string
+		isHidden
+		lineageTag: 5d94143e-79a0-45f1-a1e5-4f61497ef5ac
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	column Account
+		dataType: string
+		lineageTag: eabf9b6a-ce34-4549-8ea4-e9f7e7eed405
+		summarizeBy: none
+		sourceColumn: Account
+
+	column Country
+		dataType: string
+		lineageTag: add5ac20-4898-436f-8590-4a449143d8b5
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+	/// Customer region: Americas, Europe, Asia
+	column Region
+		dataType: string
+		lineageTag: 070cbe89-2910-409e-8968-406be26fceab
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Customer Segment'
+		dataType: string
+		lineageTag: d59bb766-ac12-4ff5-ae26-2e4a87874696
+		summarizeBy: none
+		sourceColumn: Customer Segment
+
+	/// The account's own segment; report filters use the campaign's Business Segment
+	column 'Account Business Segment'
+		dataType: string
+		lineageTag: 648eb7d0-daf6-4beb-ad6e-da2d2597ad05
+		summarizeBy: none
+		sourceColumn: Account Business Segment
+
+	column 'Size Tier'
+		dataType: string
+		lineageTag: 5c4f279c-8dab-48c2-a51a-f5958e4e933b
+		summarizeBy: none
+		sourceColumn: Size Tier
+
+	/// Country as the shape map's world-countries.json names it.
+	column 'Map Country' = IF(Dim_Account[Country] = "United States", "United States of America", Dim_Account[Country])
+		dataType: string
+		lineageTag: c37813ea-3331-5077-b2c2-0342a36c3fd6
+		dataCategory: Country
+		summarizeBy: none
+
+	partition Dim_Account = m
+		mode: import
+		source =
+				let
+				    Source = fnReadCsv("dim_account.csv"),
+				    #"Renamed columns" = Table.RenameColumns(Source, {{"account_id", "Account Key"}, {"account_name", "Account"}, {"country", "Country"}, {"region", "Region"}, {"customer_segment", "Customer Segment"}, {"business_segment", "Account Business Segment"}, {"size_tier", "Size Tier"}})
+				in
+				    #"Renamed columns"
+

@@ -1,0 +1,67 @@
+/// Billed revenue credited to campaigns: each billing line x its opportunity's attribution weights (per model), on the billing date. Precomputed in Power Query.
+table 'Fact_Attributed Revenue'
+	lineageTag: c3b81ffd-ec4e-4cf8-9876-d850b4f984f3
+
+	column 'Billing Document'
+		dataType: string
+		lineageTag: 06b206da-e837-4f0e-a68f-ad6237f68891
+		summarizeBy: none
+		sourceColumn: Billing Document
+
+	column 'Billing Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 801e4b65-ed60-48da-8460-d5f0c08d655d
+		summarizeBy: none
+		sourceColumn: Billing Date
+
+	column 'Account Key'
+		dataType: string
+		isHidden
+		lineageTag: 8ade9379-5161-4a4b-a737-11da0170be67
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	column 'Opportunity Key'
+		dataType: string
+		isHidden
+		lineageTag: 42cac4c9-472d-4bd1-87a1-b31056e98072
+		summarizeBy: none
+		sourceColumn: Opportunity Key
+
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: 46598604-3d66-45ce-8ed2-652bfccc4267
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	column 'Attribution Model'
+		dataType: string
+		isHidden
+		lineageTag: ef743ec4-4234-4c87-8b8c-575952f699ff
+		summarizeBy: none
+		sourceColumn: Attribution Model
+
+	column 'Attributed Revenue'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: a2c66ee0-c316-4b30-91a5-5a40ff7682b8
+		summarizeBy: none
+		sourceColumn: Attributed Revenue
+
+	partition 'Fact_Attributed Revenue' = m
+		mode: import
+		source =
+				let
+				    Revenue = Table.SelectRows(#"Stg Revenue", each [opportunity_id] <> null),
+				    Weights = Table.SelectColumns(#"Stg Attribution", {"opportunity_id", "campaign_id", "attribution_model", "weight"}),
+				    #"Joined attribution weights" = Table.NestedJoin(Revenue, {"opportunity_id"}, Weights, {"opportunity_id"}, "W", JoinKind.Inner),
+				    #"Expanded weights" = Table.ExpandTableColumn(#"Joined attribution weights", "W", {"campaign_id", "attribution_model", "weight"}),
+				    #"Added attributed revenue" = Table.AddColumn(#"Expanded weights", "Attributed Revenue", each [net_usd] * [weight], type number),
+				    #"Kept report columns" = Table.SelectColumns(#"Added attributed revenue", {"billing_document", "billing_date", "account_id", "opportunity_id", "campaign_id", "attribution_model", "Attributed Revenue"}),
+				    #"Changed document type" = Table.TransformColumnTypes(#"Kept report columns", {{"billing_document", type text}}),
+				    #"Renamed columns" = Table.RenameColumns(#"Changed document type", {{"billing_document", "Billing Document"}, {"billing_date", "Billing Date"}, {"account_id", "Account Key"}, {"opportunity_id", "Opportunity Key"}, {"campaign_id", "Campaign Key"}, {"attribution_model", "Attribution Model"}})
+				in
+				    #"Renamed columns"
+

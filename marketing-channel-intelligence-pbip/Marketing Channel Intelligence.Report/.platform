@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Marketing Channel Intelligence"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "96a19663-1024-41d0-9024-ef4ab9247ebe"
+  }
+}
