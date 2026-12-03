@@ -50,6 +50,9 @@ g = M.gold(s)
 groups = set(g["dim_channel"].channel_group)
 if not groups <= {"Online", "Offline", "Partner", "Unattributed"}:
     raise RuntimeError(f"dim_channel carries old channel groups {sorted(groups)}: upload the current medallion.py")
+# agg_campaign_day (B5j): Page 2 campaign and channel rates precomputed; its absence also means a stale medallion.py
+if "agg_campaign_day" not in g:
+    raise RuntimeError("gold has no agg_campaign_day: upload the current medallion.py")
 for name, df in g.items():
     lake.write(name, df)
     print(f"{name:<40}{len(df):>8,} rows")

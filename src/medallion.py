@@ -687,6 +687,7 @@ def gold(s: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     att["attributed_pipeline_usd"] = att.weight * att.amount_usd
     att["attributed_revenue_usd"] = att.weight * att.billed_revenue_usd
     att["attributed_won_opps"] = att.weight * att.is_won
+    g["agg_campaign_day"] = campaign_day(g["fact_lead"], g["fact_opportunity"])
     g["fact_attribution"] = att.rename(columns={"created_date": "opp_created_date", "close_date": "opp_close_date"})[
         [
             "opportunity_id",
@@ -702,6 +703,70 @@ def gold(s: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         ]
     ]
     return g
+
+
+CONVERSION_WINDOW_DAYS = 60  # a qualified lead has 60 days to become an opportunity (QL-to-Opportunity Rate)
+CAMPAIGN_DAY_COUNTS = ["leads", "leads_qualified", "eligible_qls", "converted_qls", "closed_deals", "won_deals"]
+
+
+def _flag(s: pd.Series) -> pd.Series:
+    """True/False from bool, 0/1 or 'True'/'False' text (CSV and Delta round trips)."""
+    return s.astype(str).str.strip().str.lower().isin(["true", "1", "1.0"])
+
+
+def campaign_day(fl: pd.DataFrame, fo: pd.DataFrame) -> pd.DataFrame:
+    """agg_campaign_day: one row per source campaign and day with the additive counts behind the Page 2 rates, so the
+    report sums a small table instead of following every lead and deal at query time. Each count sits on the date its
+    report measure filters by, so a date window over this table returns exactly what the measure returned:
+      leads, leads_qualified        lead created date (Campaign Qualification Rate: created Jan-Sep, qualified or not)
+      eligible_qls, converted_qls   qualified date + 60 days, the day the lead's 60-day window closes (QL-to-Opp. Rate:
+                                    eligible in [start, end] = qualified in [start - 60, end - 60])
+      closed_deals, won_deals       opportunity close date, marketing-sourced opportunities only (Closed-Won Rate)
+    Every lead and deal keeps its source campaign, including UNATTRIBUTED; the report filters marketing campaigns."""
+    w = pd.Timedelta(days=CONVERSION_WINDOW_DAYS)
+    lead = pd.DataFrame(
+        {
+            "campaign_id": fl.source_campaign_id.values,
+            "created": pd.to_datetime(fl.created_date).values,
+            "qualified": pd.to_datetime(fl.qualified_date).values,
+            "is_qualified": _flag(fl.is_qualified).values,
+            "opportunity_id": fl.opportunity_id.values,
+        }
+    )
+    opp_created = fo[["opportunity_id", "created_date"]].dropna(subset=["opportunity_id"])
+    opp_created = opp_created.assign(opp_created=pd.to_datetime(opp_created.created_date))
+    lead = lead.merge(opp_created[["opportunity_id", "opp_created"]], on="opportunity_id", how="left")
+    lead["converted"] = lead.qualified.notna() & lead.opp_created.notna() & (lead.opp_created <= lead.qualified + w)
+
+    created = lead.groupby(["campaign_id", "created"]).agg(
+        leads=("is_qualified", "size"), leads_qualified=("is_qualified", "sum")
+    )
+    created.index.names = ["campaign_id", "date"]
+    ql = lead[lead.qualified.notna()].assign(date=lambda d: d.qualified + w)
+    eligible = ql.groupby(["campaign_id", "date"]).agg(
+        eligible_qls=("converted", "size"), converted_qls=("converted", "sum")
+    )
+
+    sourced = fo.source_campaign_id != UNATTRIBUTED
+    deals = pd.DataFrame(
+        {
+            "campaign_id": fo.source_campaign_id.values,
+            "date": pd.to_datetime(fo.close_date).values,
+            "closed_deals": (_flag(fo.is_closed) & sourced).values,
+            "won_deals": (_flag(fo.is_won) & sourced).values,
+        }
+    )
+    deals = (
+        deals[deals.closed_deals | deals.won_deals]
+        .groupby(["campaign_id", "date"])[["closed_deals", "won_deals"]]
+        .sum()
+    )
+
+    out = pd.concat([created, eligible, deals], axis=1).fillna(0).reset_index()
+    out[CAMPAIGN_DAY_COUNTS] = out[CAMPAIGN_DAY_COUNTS].astype("int64")
+    return out.sort_values(["campaign_id", "date"]).reset_index(drop=True)[
+        ["campaign_id", "date"] + CAMPAIGN_DAY_COUNTS
+    ]
 
 
 # ============================================================== validation
@@ -836,6 +901,34 @@ def validate(b, s, g, truth: dict | None = None) -> dict[str, pd.DataFrame]:
     for t in ("fact_lead", "fact_opportunity", "fact_attribution"):
         orphans = int((~g[t].account_id.isin(acc_ids)).sum())
         check(f"No orphan account keys in {t}", "gold", orphans == 0, 0, orphans)
+
+    agg = g.get("agg_campaign_day")
+    if agg is not None:  # the Page 2 campaign table: same rows and sums as rebuilt from the facts it summarises
+        rebuilt = campaign_day(fl, fo)
+        check(
+            "agg_campaign_day row count = rebuilt from fact_lead and fact_opportunity",
+            "gold",
+            len(agg) == len(rebuilt),
+            f"{len(rebuilt):,}",
+            f"{len(agg):,}",
+        )
+        sourced = fo.source_campaign_id != UNATTRIBUTED
+        expected = {
+            "leads": len(fl),
+            "leads_qualified": int(_flag(fl.is_qualified).sum()),
+            "eligible_qls": int(pd.to_datetime(fl.qualified_date).notna().sum()),
+            "converted_qls": int(rebuilt.converted_qls.sum()),
+            "closed_deals": int((_flag(fo.is_closed) & sourced & pd.to_datetime(fo.close_date).notna()).sum()),
+            "won_deals": int((_flag(fo.is_won) & sourced & pd.to_datetime(fo.close_date).notna()).sum()),
+        }
+        actual = {c: int(pd.to_numeric(agg[c]).sum()) for c in CAMPAIGN_DAY_COUNTS}
+        check(
+            "agg_campaign_day sums = source facts",
+            "gold",
+            actual == expected,
+            " / ".join(f"{expected[c]:,}" for c in CAMPAIGN_DAY_COUNTS),
+            " / ".join(f"{actual[c]:,}" for c in CAMPAIGN_DAY_COUNTS),
+        )
 
     totals = gold_totals(g)
     log = b.get("ctl_api_pull_log")

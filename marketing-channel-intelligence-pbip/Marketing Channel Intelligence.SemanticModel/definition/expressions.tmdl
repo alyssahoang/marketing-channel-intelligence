@@ -4,29 +4,17 @@ expression DataFolder = "C:\local_projects\mkt-channel-intelligence\data\lakehou
 
 	annotation PBI_ResultType = Text
 
-/// Reads one gold table. Source = Local: the CSV from DataFolder (every column text). Source = Fabric: dbo.<table> from the lakehouse SQL endpoint, buffered, with null text as "" like the CSV, so the typing steps downstream run unchanged. One data source per mode, so the merges need no privacy prompt.
+/// Reads one gold table from the Fabric lakehouse SQL endpoint (dbo.<table>), buffered, with null text as "" like the CSV path did, so the typing steps downstream run unchanged. Fabric only, so the Power BI service needs no gateway. Local CSV variant: see docs/stage2/STATUS.md, B5b part 2.
 expression fnReadCsv =
 		(FileName as text) as table =>
 		let
-		    FromFolder = () =>
-		        let
-		            Files = Folder.Files(DataFolder),
-		            #"Picked the file" = Files{[Name = FileName]}[Content],
-		            #"Parsed the CSV" = Csv.Document(#"Picked the file", [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-		            #"Promoted headers" = Table.PromoteHeaders(#"Parsed the CSV", [PromoteAllScalars = true])
-		        in
-		            #"Promoted headers",
-		    FromFabric = () =>
-		        let
-		            Database = Sql.Database(FabricSqlEndpoint, FabricDatabase),
-		            #"Picked the table" = Database{[Schema = "dbo", Item = Text.BeforeDelimiter(FileName, ".csv")]}[Data],
-		            Buffered = Table.Buffer(#"Picked the table"),
-		            TextColumns = Table.SelectRows(Table.Schema(Buffered), each [Kind] = "text")[Name],
-		            #"Null text as empty" = Table.TransformColumns(Buffered, List.Transform(TextColumns, (c) => {c, (v) => if v = null then "" else v, type text}))
-		        in
-		            #"Null text as empty"
+		    Database = Sql.Database(FabricSqlEndpoint, FabricDatabase),
+		    #"Picked the table" = Database{[Schema = "dbo", Item = Text.BeforeDelimiter(FileName, ".csv")]}[Data],
+		    Buffered = Table.Buffer(#"Picked the table"),
+		    TextColumns = Table.SelectRows(Table.Schema(Buffered), each [Kind] = "text")[Name],
+		    #"Null text as empty" = Table.TransformColumns(Buffered, List.Transform(TextColumns, (c) => {c, (v) => if v = null then "" else v, type text}))
 		in
-		    if Source = "Fabric" then FromFabric() else FromFolder()
+		    #"Null text as empty"
 	lineageTag: 908d6c9f-75cd-4f77-98a4-38795e94077c
 	queryGroup: Parameters
 

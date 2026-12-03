@@ -26,7 +26,7 @@ The data is synthetic. YTD means 1 Jan to 30 Nov 2026; LY means the same months 
 | All Qualified Leads | 1 | Leads qualified in the period, every source (1,626 YTD) | Higher |
 | Marketing-Sourced Qualified Leads | 2, 3 | Leads qualified in the period from marketing campaigns only (1,605 YTD) | Higher |
 | Attributed Revenue | 1 | ERP billing lines of marketing-sourced deals × each campaign's credit share | Higher |
-| Marketing Spend | 1 | Paid media cost + ERP programme costs | Neither: judge it by what it returns |
+| Marketing Spend | 1 | Paid media cost + ERP programme costs | Lower, when pipeline holds: read it with Pipeline per $ |
 | Leads | 1 funnel | Leads created in the period, every source | Higher |
 | Opportunities Created | 1 funnel | Marketing-sourced opportunities created in the period | Higher |
 | Closed-Won Opportunities | 1 funnel | Marketing-sourced opportunities won in the period | Higher |

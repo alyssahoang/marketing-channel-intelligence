@@ -3,11 +3,11 @@
   "name": "b5200000000000000202",
   "position": {
     "x": 1518,
-    "y": 293,
-    "z": 48000,
+    "y": 356,
+    "z": 57000,
     "height": 38,
     "width": 372,
-    "tabOrder": 48000
+    "tabOrder": 57000
   },
   "visual": {
     "visualType": "image",

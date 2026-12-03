@@ -23,7 +23,7 @@ def test_every_quality_gate_passes(run):
     dq = run[3]["dq_results"]
     failed = dq[dq.status == "FAIL"]
     assert failed.empty, failed[["check_name", "expected", "actual"]].to_string()
-    assert (dq.status == "PASS").sum() == 26
+    assert (dq.status == "PASS").sum() == 28  # 26 + the two agg_campaign_day gates (B5j)
 
 
 def test_totals_match_the_committed_expected_totals(run):

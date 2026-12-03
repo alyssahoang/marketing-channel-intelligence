@@ -109,3 +109,11 @@ relationship a86c71f0-1028-58f9-9946-a6f0087b9240
 	fromColumn: Dim_Campaign.Channel
 	toColumn: Dim_Channel.Channel
 
+relationship a73a75e3-97e5-5711-9b20-7f43b6d452fc
+	fromColumn: 'Fact_Campaign Day'.Date
+	toColumn: Dim_Date.Date
+
+relationship 84d60af2-5684-5137-a9e1-3e06d4031755
+	fromColumn: 'Fact_Campaign Day'.'Campaign Key'
+	toColumn: Dim_Campaign.'Campaign Key'
+

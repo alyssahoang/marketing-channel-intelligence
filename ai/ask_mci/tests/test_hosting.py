@@ -324,7 +324,7 @@ def test_health_and_security_headers(serve):
     data = json.loads(body)
     assert status == 200 and data["status"] == "ok" and data["executor"] == "fixture" and data["saved_data"]
     assert h["x-content-type-options"] == "nosniff" and h["referrer-policy"] == "no-referrer"
-    assert "frame-ancestors 'none'" in h["content-security-policy"] and h["x-frame-options"] == "DENY"
+    assert "frame-ancestors 'self'" in h["content-security-policy"] and h["x-frame-options"] == "SAMEORIGIN"
     assert "strict-transport-security" not in h  # local
     assert "Python" not in h.get("server", "")
 

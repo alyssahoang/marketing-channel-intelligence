@@ -4,10 +4,10 @@
   "position": {
     "x": 1300,
     "y": 726,
-    "z": 29000,
+    "z": 39000,
     "height": 305,
     "width": 575,
-    "tabOrder": 29000
+    "tabOrder": 39000
   },
   "visual": {
     "visualType": "tableEx",
@@ -77,24 +77,6 @@
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "_Measures"
-                  }
-                },
-                "Property": "Campaign Top Value"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
-        "isDefaultSort": true
       }
     },
     "objects": {

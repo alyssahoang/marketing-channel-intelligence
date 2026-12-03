@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b4000000000000000114",
   "position": {
-    "x": 196,
+    "x": 190,
     "y": 616,
     "z": 6000,
     "height": 70,
-    "width": 318,
+    "width": 230,
     "tabOrder": 6000
   },
   "visual": {
@@ -321,6 +321,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "What-if Share Paid Social",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

@@ -55,6 +55,9 @@
       }
     ]
   },
+  "publicCustomVisuals": [
+    "sankey02300D1BE6F5427989F3DE31CCA9E0F32020"
+  ],
   "resourcePackages": [
     {
       "name": "SharedResources",
@@ -74,6 +77,11 @@
         {
           "name": "b5-attr-tooltip.png",
           "path": "b5-attr-tooltip.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5-filter-panel-p2.png",
+          "path": "b5-filter-panel-p2.png",
           "type": "Image"
         },
         {
@@ -109,6 +117,16 @@
         {
           "name": "b5-guide-p3-rg.png",
           "path": "b5-guide-p3-rg.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5m-bg-menu.png",
+          "path": "b5m-bg-menu.png",
+          "type": "Image"
+        },
+        {
+          "name": "b5m-home.png",
+          "path": "b5m-home.png",
           "type": "Image"
         },
         {

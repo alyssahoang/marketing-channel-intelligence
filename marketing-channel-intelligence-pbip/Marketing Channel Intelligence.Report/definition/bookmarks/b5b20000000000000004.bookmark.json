@@ -7,6 +7,8 @@
     "targetVisualNames": [
       "b5200000000000000201",
       "b5200000000000000202",
+      "b5200000000000000001",
+      "b5200000000000000003",
       "b5200000000000000211",
       "b5200000000000000212",
       "b5200000000000000213",
@@ -36,6 +38,18 @@
           "b5200000000000000202": {
             "singleVisual": {
               "visualType": "image",
+              "objects": {}
+            }
+          },
+          "b5200000000000000001": {
+            "singleVisual": {
+              "visualType": "advancedSlicerVisual",
+              "objects": {}
+            }
+          },
+          "b5200000000000000003": {
+            "singleVisual": {
+              "visualType": "card",
               "objects": {}
             }
           },

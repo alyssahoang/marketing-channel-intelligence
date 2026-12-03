@@ -46,7 +46,7 @@ flowchart LR
 
 Five sources arrive as files, the way most marketing and ERP exports do. The CRM arrives through an API, the way Salesforce is integrated in practice.
 
-The semantic model imports the gold tables. Since 3 Dec (B5b part 2) it imports from the `lh_mci` lakehouse SQL endpoint (parameter `Source` = Fabric); `Source` = Local reads the local gold CSVs, which match the Fabric gold table for table. Direct Lake follows once the two facts the model builds in Power Query (attributed revenue by billing line, qualified-lead credit) move into the gold notebook.
+The semantic model runs in **Import mode**: it connects to the `lh_mci` lakehouse SQL analytics endpoint (`Sql.Database`) and imports the gold tables on each refresh. It uses neither Direct Lake nor DirectQuery. Since 3 Dec the reader (`fnReadCsv`) holds only the Fabric source: the Power BI Service checks every source in the M code, and a local folder there would demand a gateway. The local gold CSVs match the Fabric gold tables table for table; see [Reading the local files](#reading-the-local-files). Direct Lake follows once the two facts the model builds in Power Query (attributed revenue by billing line, qualified-lead credit) move into the gold notebook.
 
 ## 2. Data flow: what each layer holds
 
@@ -59,14 +59,14 @@ flowchart LR
     subgraph Silver["Silver: conformed"]
         S1["10 silver_* tables<br/>typed, USD, one channel taxonomy"]
         S2["map_identity · xref_account<br/>cross-system keys"]
-        S3["5 exceptions_* tables<br/>1,390 unmatched records, kept"]
+        S3["5 exceptions_* tables<br/>about 2,270 unmatched records, kept"]
     end
     subgraph Gold["Gold: star schema"]
         G1["5 dim_* tables"]
         G2["6 fact_* tables<br/>incl. fact_attribution<br/>(opportunity × campaign × model)"]
     end
     subgraph Quality["Quality"]
-        Q1["dq_results · dq_row_counts<br/>26 gates + 4 info checks"]
+        Q1["dq_results · dq_row_counts<br/>28 gates + info checks"]
         Q2["Independent SQL reconciliation<br/>36 checks, 230 rows<br/>expected_sql.csv"]
     end
     B1 & B2 --> S1 & S2 & S3
@@ -80,6 +80,7 @@ flowchart LR
 | Bronze | Change nothing but column names; add lineage | Replay any later rule without re-extracting |
 | Silver | Type, convert, resolve identities; route failures to `exceptions_*` | Joins five systems with no shared key, without losing rows |
 | Gold | One grain per fact; dimensions filter facts one way | What the Power BI engine and DAX are built for |
+| Gold aggregate (B5j) | `agg_campaign_day`: per-lead and per-deal cohort logic for the Page 2 rates computed once, campaign × day, in `gold()` | The Service capacity's query memory limit; the rates become sums over 18k rows |
 | Quality gates | Fail the run on any failed gate; info checks report without stopping | Bad data stops before the report |
 | Reconciliation | Restate every published figure in SQL from the written definitions, never from the model; compare the model's DAX with it | A wrong measure fails a check before a reader sees it |
 
@@ -126,7 +127,7 @@ flowchart TB
     CODE --> FL
 ```
 
-The transforms never touch storage directly; an adapter does. The whole pipeline, all 26 gates and 4 info checks included, runs on a laptop in about 15 seconds before anything is deployed. In Fabric the notebooks are thin wrappers that load the same file from `Files/code/`.
+The transforms never touch storage directly; an adapter does. The whole pipeline, all 28 gates and the info checks included, runs on a laptop in about 15 seconds before anything is deployed. In Fabric the notebooks are thin wrappers that load the same file from `Files/code/`.
 
 | Repo path | Deployed to |
 |---|---|
@@ -166,7 +167,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    A["01_bronze<br/>files + CRM API"] --> B["02_silver"] --> C["03_gold"] --> D{"04_validate<br/>any of 26 gates FAIL?"}
+    A["01_bronze<br/>files + CRM API"] --> B["02_silver"] --> C["03_gold"] --> D{"04_validate<br/>any of 28 gates FAIL?"}
     D -- no --> M["Sync the SQL endpoint<br/>(refreshMetadata)"] --> E["Refresh semantic model"]
     D -- yes --> F["Stop: run fails,<br/>report keeps last good data"]
     E -. "after a model change" .-> R{"SQL reconciliation<br/>and assistant accuracy gate"}
@@ -199,3 +200,20 @@ sequenceDiagram
 ```
 
 Claude never writes DAX: it chooses arguments for one strict tool, and the app owns every query. The guided questions double as the release test: before each release they are checked against the reconciliation's `expected_sql.csv`. The offline gate passes on fixture data; the live executor runs once the model is published. A question costs about $0.001.
+
+## Reading the local files
+
+The published model reads only Fabric. To run the report on the local gold CSVs (`data/lakehouse/`) without a Fabric workspace, open **Transform data > Advanced editor** on `fnReadCsv`, replace its body with this reader, set the `DataFolder` parameter to your `data/lakehouse/` folder, and refresh:
+
+```
+(FileName as text) as table =>
+let
+    Files = Folder.Files(DataFolder),
+    #"Picked the file" = Files{[Name = FileName]}[Content],
+    #"Parsed the CSV" = Csv.Document(#"Picked the file", [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+    #"Promoted headers" = Table.PromoteHeaders(#"Parsed the CSV", [PromoteAllScalars = true])
+in
+    #"Promoted headers"
+```
+
+The rest of the model is unchanged: every staging query types the columns itself. Keep this local reader out of a model you publish, or the Service will ask for a gateway.

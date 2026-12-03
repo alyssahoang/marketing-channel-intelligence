@@ -40,10 +40,36 @@ Row counts from `dq_row_counts` (seed 42, run of 2 Dec 22:07 UTC; Fabric holds t
 | fact_revenue | ERP billing line | 1,205 | net_usd, business_line, opportunity_id (nullable; 25 lines have none) |
 | fact_touch | Resolved touch | 78,524 | lead_id, campaign_id, touch_date |
 | fact_attribution | Opportunity × campaign × model | 11,367 | weight, attributed_pipeline_usd, attributed_revenue_usd |
+| agg_campaign_day | Source campaign × day (B5j, 3 Dec) | 18,016 | campaign_id, date, six additive counts (below) |
 
 `fact_touch` is not loaded into the semantic model; the model reads it once in Power Query to build qualified-lead credit.
 
-**Channel groups.** Since 3 Dec, `src/medallion.py` writes `dim_channel.channel_group` as the owner's reporting groups: Online (Paid Search, Paid Social, Display, Email Nurture, Webinars, Organic & Content), Offline (Trade Shows & Events), Partner (Partner Referral) and Unattributed. Fabric gold carries them. The local `data/lakehouse/dim_channel.csv` keeps the old groups (Paid Media, Owned & Partner, Events) until `python src/medallion.py` runs again; no other table changes in that rerun.
+**Channel groups.** Since 3 Dec, `src/medallion.py` writes `dim_channel.channel_group` as the owner's reporting groups: Online (Paid Search, Paid Social, Display, Email Nurture, Webinars, Organic & Content), Offline (Trade Shows & Events), Partner (Partner Referral) and Unattributed. Fabric gold and, since the B5j rerun of `python src/medallion.py` (3 Dec), the local `data/lakehouse/dim_channel.csv` carry them.
+
+### agg_campaign_day (Page 2 rates, precomputed)
+
+The Page 2 campaign ranking and the channel table's rate columns used to follow every lead and deal through time for every campaign at query time, which hit the Power BI Service memory limit (`rsQueryMemoryLimitExceeded`) when Rank by was a rate. `campaign_day()` in `src/medallion.py` now does that work once in gold, in the local build and in the Fabric `03_gold` notebook alike (same code, `dbo.agg_campaign_day` in Fabric).
+
+**Grain: source campaign × day.** Each count sits on the day its report measure filters by, so a date window over this table returns what the old measure returned:
+
+| Column | Type | Counted on | Meaning | Used by |
+|---|---|---|---|---|
+| campaign_id | text | – | Source campaign of the lead or deal (`fact_lead.source_campaign_id`, `fact_opportunity.source_campaign_id`), UNATTRIBUTED included | relationship to Dim_Campaign |
+| date | date | – | The day the counts fall on (see the next column) | relationship to Dim_Date |
+| leads | int | lead created date | Leads created, all sources | Campaign Qualification Rate (denominator) |
+| leads_qualified | int | lead created date | Of those leads, the ones Sales qualified (at any later date) | Campaign Qualification Rate (numerator) |
+| eligible_qls | int | qualified date + 60 days | Qualified leads whose 60-day conversion window closes that day | QL-to-Opportunity Rate (denominator, 10-lead threshold) |
+| converted_qls | int | qualified date + 60 days | Of those, leads whose opportunity was created within 60 days of qualification (`Converted Within 60 Days`) | QL-to-Opportunity Rate (numerator) |
+| closed_deals | int | opportunity close date | Marketing-sourced opportunities closed, won or lost | Closed-Won Rate (denominator, 5-deal threshold) |
+| won_deals | int | opportunity close date | Marketing-sourced opportunities won | Closed-Won Rate (numerator) |
+
+**Why day, not month.** The QL-to-Opportunity Rate counts leads qualified from 60 days before the period starts to 60 days before it ends (for YTD 2026: 2 Nov 2025 to 1 Oct 2026). Storing the count on the day the window closes (qualified date + 60) turns that shifted window into the reporting window itself, but only at day grain: a month bucket would mix leads from both sides of the cut. 18,016 rows of integers load in well under a second.
+
+**Why no segment, region or channel column.** Business Segment, Campaign Region, Channel Group and Channel are attributes of the campaign, so the relationship to Dim_Campaign carries every Page 2 filter. No measure that reads this table uses attribution credit, so it has no model column. Dim_Account filters (country, account segment) do not reach this table; Page 2 has none.
+
+**Rates stay ratios of sums.** Every column is additive, so the rates aggregate correctly over any channel, segment, region or period: rate = SUM(numerator) / SUM(denominator).
+
+**Checks.** `validate()` adds two gates (the local run and Fabric `04_validate`): the row count equals a rebuild from `fact_lead` and `fact_opportunity`, and the column sums equal the source facts (29,897 leads / 5,150 qualified / 5,150 eligible / 2,098 converted / 1,826 closed / 534 won).
 
 ## Semantic model (Power BI, Import)
 
@@ -65,8 +91,9 @@ The model imports the gold CSVs from one folder parameter, `DataFolder`, through
 | Fact_Attribution | Opportunity × campaign × model: Weight, Attributed Pipeline, Attributed Won Opps | Opp Close Date | Opp Created Date |
 | Fact_Attributed Revenue | Billing line × campaign × model: net revenue × the opportunity's weight (Power Query) | Billing Date | – |
 | Fact_QL Credit | Qualified lead × campaign × model: touches up to the qualified date; First and Last Touch give 1, Linear splits 1 equally per touch (Power Query, from fact_touch) | Qualified Date | – |
+| Fact_Campaign Day | Hidden. `agg_campaign_day` (B5j): campaign × day with Leads, Leads Qualified, Eligible QLs, Converted QLs, Closed Deals, Won Deals; read only by the Page 2 rate measures (Campaign Qualification Rate, Campaign QL-to-Opportunity Rate, Campaign Closed-Won Rate, QL-to-Opportunity Rate CY (Shown), Closed-Won Rate CY (Shown)) | Date | – |
 
-The facts also link to Dim_Campaign and Dim_Account (Fact_Spend has no account); the attribution facts link to Dim_Attribution Model; Dim_Campaign links to Dim_Channel. That makes 27 relationships. Every key column is hidden.
+The facts also link to Dim_Campaign and Dim_Account (Fact_Spend has no account); the attribution facts link to Dim_Attribution Model; Dim_Campaign links to Dim_Channel. Fact_Campaign Day links to Dim_Date and Dim_Campaign only. That makes 29 relationships. Every key column is hidden.
 
 **Channel Group.** `Dim_Channel[Channel Group]` is computed in Power Query from the channel name: Trade Shows & Events → Offline, Partner Referral → Partner, Unattributed → Unattributed, every other channel → Online, sorted Online, Offline, Partner, Unattributed. The gold column is loaded beside it as `Channel Category`. Both now hold the same groups wherever gold is current (Fabric today; local after the rerun above), so the Power Query rule can give way to the gold column. Until then, the computed column keeps the report right on either source.
 
@@ -108,5 +135,5 @@ Every period window is hand-written to end on 30 Nov, the data date, because the
 |---|---|---|
 | Bronze | `bronze_*` (20), plus `ctl_api_pull_log` in Fabric | Source as delivered, all text, plus `_source_system`, `_file_name`, `_ingested_at` |
 | Silver | `silver_*`, `map_identity`, `xref_account`, `exceptions_*` | Typed, conformed, USD, identity and crosswalk resolved; rejects kept, never dropped |
-| Gold | `dim_*`, `fact_*` | Star schema for the semantic model |
-| Quality | `dq_results`, `dq_row_counts` | 26 gate results and 4 info checks, and row counts per table per run |
+| Gold | `dim_*`, `fact_*`, `agg_campaign_day` | Star schema for the semantic model, plus one precomputed campaign × day table for the Page 2 rates |
+| Quality | `dq_results`, `dq_row_counts` | 28 gate results (26 + the two `agg_campaign_day` gates, B5j) and the info checks, and row counts per table per run |

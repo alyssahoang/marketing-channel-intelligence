@@ -19,7 +19,8 @@ ai/ask_mci/.venv/Scripts/python ai/ask_mci/app.py
 | Command | What it does | Cost |
 |---|---|---|
 | `python ai/ask_mci/app.py` | Local web UI on 127.0.0.1:8765 | about $0.001 a question |
-| `python -m pytest ai/ask_mci/tests` | Offline unit tests: tool schema, DAX templates (2,704 request combinations), fixture executor, URL parsing, answer checks, the tool loop with a fake client, hosting (limits, caps, health, headers, access code, fallback, Power BI identity token), slices by month, segment and country, the highlights schema, checker, cards and route, the Vercel entry and deploy folder, a read-only file system, the client-secret token, the qualified-lead labels, and (B8u) the explain schema and checker, the knowledge text, the highlights cache, question visibility and labels, the bar chart, the numbers table and steps, the badge, the bundled `knowledge.md` | free |
+| open `http://127.0.0.1:8765/demo` | The live report beside the assistant in one page (see "Report + assistant page") | as `/`: the highlights, cached per view |
+| `python -m pytest ai/ask_mci/tests` | Offline unit tests: tool schema, DAX templates (2,704 request combinations), fixture executor, URL parsing, answer checks, the tool loop with a fake client, hosting (limits, caps, health, headers, access code, fallback, Power BI identity token), slices by month, segment and country, the highlights schema, checker, cards and route, the Vercel entry and deploy folder, a read-only file system, the client-secret token, the qualified-lead labels, and (B8u) the explain schema and checker, the knowledge text, the highlights cache, question visibility and labels, the bar chart, the numbers table and steps, the badge, the bundled `knowledge.md`, and the `/demo` page (route, frame headers, compact mode, picker URLs, no cost in replies, the built Vercel folder) | free |
 | `python ai/ask_mci/smoke_test.py` | Three live questions, one per page, on the offline data | about $0.005 |
 | `python ai/ask_mci/eval_gate.py` | Accuracy gate: every guided question, checked against `docs/stage2/recon/expected_sql.csv`; writes `eval_results.md` | about $0.01 |
 | `python ai/ask_mci/eval_gate.py --only HL.1,HL.2,HL.3 --tag b8w_highlights` | The Top 3 highlights, one per page; writes `eval_results_b8w_highlights.md` and leaves the full gate record alone | about $0.008 |
@@ -119,6 +120,15 @@ The accuracy gate runs the highlights as HL.1–HL.3 and checks: three items, at
 
 **Data badge.** A small "Saved data" badge in the header, with the full note on hover; "Live report data" on the live model. `/health` adds `"knowledge": true` when `knowledge.md` loaded.
 
+## Report + assistant page (`/demo`)
+
+A Power BI report can't host an outside web app on its canvas, so the assistant's site hosts the report instead. `GET /demo` shows the Publish to web report on the left (62% of the width, full screen allowed) and the assistant on the right (38%), under a slim navy header; under 1100 px wide the two stack, report first. The header of `/` links to it ("Report + assistant", carrying the view).
+
+- **The assistant panel** is an iframe of `/?compact=1&<view>`: the same page with no big header and tighter spacing, so topics, highlights, answers and explain mode are the same code. `compact` changes the layout only; `parse_view` ignores it.
+- **Page picker.** The report frame is cross-origin, so the assistant can't read its filters. A picker above the panel (Overview, Channel & Campaign, Investment Projection; Year, Compare and Attribution, default 2026, YoY, Linear) reloads the panel with a URL-contract query (`url_contract.build_query`, the inverse of `parse_view`; no new parameters) and keeps it in the address bar. `/demo?<contract query>` opens on that view.
+- **Cost.** `/demo` itself calls no API. The framed page loads the highlights as `/` does, from the same per-view cache; a picker change waits 400 ms, so a quick run of changes loads one view.
+- **Headers.** `/demo` sends `frame-src https://app.fabric.microsoft.com https://app.powerbi.com 'self'`; every page sends `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`. With an access code, open `/k/<code>/demo`; its cookie then opens the framed page.
+
 ## Configuration
 
 Environment variables (or `ai/ask_mci/ask_mci.local.json`, gitignored, which refuses any key that looks like a secret):
@@ -153,7 +163,7 @@ The system prompt (glossary and answer rules) is cached, and the tool loop cache
 
 ## Hosting (B8h)
 
-`GET /health` returns `{"status": "ok", "executor": ..., "saved_data": ..., "model_key_set": ...}` for the platform's health check and the smoke test. Every response carries a Content-Security-Policy, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and a Permissions-Policy; hosted responses add HSTS, and a request that reached the front end over plain HTTP is redirected to https. An unexpected error gives the visitor one plain sentence; the stack trace goes to the server log only. Limit and cap messages say what happened and when the assistant opens again. Deploy, Power BI access for the hosted identity, costs and teardown: `deploy/RUNBOOK.md`.
+`GET /health` returns `{"status": "ok", "executor": ..., "saved_data": ..., "model_key_set": ...}` for the platform's health check and the smoke test. Every response carries a Content-Security-Policy, `nosniff`, `X-Frame-Options: SAMEORIGIN` (with `frame-ancestors 'self'`: only this site's own `/demo` page may frame the assistant), `Referrer-Policy: no-referrer` and a Permissions-Policy; hosted responses add HSTS, and a request that reached the front end over plain HTTP is redirected to https. An unexpected error gives the visitor one plain sentence; the stack trace goes to the server log only. Limit and cap messages say what happened and when the assistant opens again. Deploy, Power BI access for the hosted identity, costs and teardown: `deploy/RUNBOOK.md`.
 
 ## Files
 
@@ -171,8 +181,8 @@ The system prompt (glossary and answer rules) is cached, and the tool loop cache
 | `hl_cache.py` | Highlights cache per view, memory plus file, 24 hours |
 | `answer_view.py` | Bar chart, numbers table and steps from the tool results |
 | `knowledge.md`, `knowledge.py`, `deploy/build_knowledge.py` | Report knowledge for explain answers (generated; do not edit), its loader, its generator |
-| `url_contract.py` | Parses the Ask button URL |
-| `app.py` | Web UI (standard library): routes, `/health`, security headers, access code, local or hosted binding |
+| `url_contract.py` | Parses the Ask button URL; `build_query` writes one (the `/demo` picker) |
+| `app.py` | Web UI (standard library): routes (`/`, `/demo`, `/health`, `/api/ask`), compact mode, security headers, access code, local or hosted binding |
 | `guardrails.py` | Visitor limit, daily question and spend caps, daily usage file |
 | `deploy/build_vercel.py`, `vercel/` | Vercel deploy folder: entry `vercel/api/index.py`, `vercel.json`, `requirements.txt`, `vercel/README.md`; the build script copies the runtime modules and `expected_sql.csv` in |
 | `deploy/deploy_azure.ps1`, `deploy/RUNBOOK.md` | Azure App Service deploy and teardown script (the alternative); runbook |

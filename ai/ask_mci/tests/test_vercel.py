@@ -282,7 +282,7 @@ def test_entry_get_page_and_health(entry):
     assert status == 200 and "Insights Assistant" in body and "Answers use a saved copy" in body
     assert (
         h["strict-transport-security"].startswith("max-age=")
-        and "frame-ancestors 'none'" in h["content-security-policy"]
+        and "frame-ancestors 'self'" in h["content-security-policy"]
     )
     status, _, body = call(port, "GET", "/health")
     data = json.loads(body)

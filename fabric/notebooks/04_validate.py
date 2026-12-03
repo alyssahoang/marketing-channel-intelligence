@@ -49,7 +49,7 @@ import os
 
 b = lake.read_prefix("bronze_", "ctl_")  # ctl_api_pull_log: how the CRM arrived
 s = lake.read_prefix("silver_", "map_", "xref_", "exceptions_")
-g = lake.read_prefix("dim_", "fact_")
+g = lake.read_prefix("dim_", "fact_", "agg_")  # agg_campaign_day: row-count and sum gates (B5j)
 truth_path = f"{base}/Files/truth/ground_truth.json"
 truth = json.load(open(truth_path)) if os.path.exists(truth_path) else None
 v = M.validate(b, s, g, truth)

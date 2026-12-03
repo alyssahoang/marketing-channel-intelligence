@@ -1750,14 +1750,18 @@ table _Measures
 		displayFolder: 02 Channel\Table
 		lineageTag: 35a9ddf9-69ca-4f5f-a28f-8ebd61a15853
 
-	/// QL-to-Opportunity Rate, blank under 10 eligible qualified leads (as in the mock-up table).
-	measure 'QL-to-Opportunity Rate CY (Shown)' = IF([Eligible Qualified Leads CY] >= 10, [QL-to-Opportunity Rate CY])
+	/// QL-to-Opportunity Rate, blank under 10 eligible qualified leads (as in the mock-up table). Reads agg_campaign_day (B5j).
+	measure 'QL-to-Opportunity Rate CY (Shown)' =
+			VAR _el = [Eligible Qualified Leads CY (Campaign Day)]
+			RETURN IF(_el >= 10, DIVIDE([Converted Qualified Leads CY (Campaign Day)], _el))
 		formatString: 0.0%
 		displayFolder: 02 Channel\Table
 		lineageTag: b10180be-0490-4caa-8fa9-2a5d56f3fc3f
 
-	/// Closed-Won Rate, blank under 5 closed deals.
-	measure 'Closed-Won Rate CY (Shown)' = IF([Closed Deals CY] >= 5, [Closed-Won Rate CY])
+	/// Closed-Won Rate, blank under 5 closed deals. Reads agg_campaign_day (B5j).
+	measure 'Closed-Won Rate CY (Shown)' =
+			VAR _c = [Closed Deals CY (Campaign Day)]
+			RETURN IF(_c >= 5, DIVIDE([Closed-Won CY (Campaign Day)], _c))
 		formatString: 0.0%
 		displayFolder: 02 Channel\Table
 		lineageTag: a943c42e-4c07-4db7-b991-901c6d0e0d49
@@ -1795,27 +1799,31 @@ table _Measures
 		displayFolder: 02 Channel\Campaign Ranking
 		lineageTag: 19739c7a-f52a-4e60-82d4-3cef0e28524d
 
-	/// Campaign qualification rate on leads created Jan-Sep of the selected year (60-day cohort); blank under 20 leads.
+	/// Campaign qualification rate on leads created Jan-Sep of the selected year (60-day cohort); blank under 20 leads. Reads agg_campaign_day (B5j).
 	measure 'Campaign Qualification Rate' =
 			VAR _y = YEAR([CY Start])
 			VAR _em = MONTH([Data End Date])
 			VAR _range = DATESBETWEEN(Dim_Date[Date], DATE(_y, 1, 1), EOMONTH(DATE(_y, _em - 2, 1), 0))
-			VAR _leads = CALCULATE(COUNTROWS(Fact_Lead), REMOVEFILTERS(Dim_Date), _range)
-			VAR _q = CALCULATE(COUNTROWS(Fact_Lead), REMOVEFILTERS(Dim_Date), _range, Fact_Lead[Is Qualified] = TRUE())
+			VAR _leads = CALCULATE(SUM('Fact_Campaign Day'[Leads]), REMOVEFILTERS(Dim_Date), _range)
+			VAR _q = CALCULATE(SUM('Fact_Campaign Day'[Leads Qualified]), REMOVEFILTERS(Dim_Date), _range)
 			RETURN
-			    IF(_leads >= 20, DIVIDE(_q, _leads))
+			    IF(_leads >= 20, DIVIDE(IF(_q <> 0, _q), _leads))
 		formatString: 0.0%
 		displayFolder: 02 Channel\Campaign Ranking
 		lineageTag: 6245ac13-f719-4e45-90c2-c8bd352daade
 
-	/// Campaign QL-to-Opportunity Rate; blank under 10 eligible qualified leads.
-	measure 'Campaign QL-to-Opportunity Rate' = IF([Eligible Qualified Leads CY] >= 10, [QL-to-Opportunity Rate CY])
+	/// Campaign QL-to-Opportunity Rate; blank under 10 eligible qualified leads. Reads agg_campaign_day (B5j).
+	measure 'Campaign QL-to-Opportunity Rate' =
+			VAR _el = [Eligible Qualified Leads CY (Campaign Day)]
+			RETURN IF(_el >= 10, DIVIDE([Converted Qualified Leads CY (Campaign Day)], _el))
 		formatString: 0.0%
 		displayFolder: 02 Channel\Campaign Ranking
 		lineageTag: f6f9a3c0-5e88-4a91-bb34-9f8e08e303d2
 
-	/// Campaign Closed-Won Rate; blank under 5 closed deals.
-	measure 'Campaign Closed-Won Rate' = IF([Closed Deals CY] >= 5, [Closed-Won Rate CY])
+	/// Campaign Closed-Won Rate; blank under 5 closed deals. Reads agg_campaign_day (B5j).
+	measure 'Campaign Closed-Won Rate' =
+			VAR _c = [Closed Deals CY (Campaign Day)]
+			RETURN IF(_c >= 5, DIVIDE([Closed-Won CY (Campaign Day)], _c))
 		formatString: 0.0%
 		displayFolder: 02 Channel\Campaign Ranking
 		lineageTag: e71221e3-2948-4e32-aa57-298d2fd24cde
@@ -1964,7 +1972,7 @@ table _Measures
 
 	/// Scenario 3: qualification-rate change in pp.
 	measure 'Lead Quality Value' = SELECTEDVALUE('Lead Quality'[Lead Quality], 0)
-		formatString: +0.0" pp";-0.0" pp";0.0" pp"
+		formatString: +0" pp";-0" pp";0" pp"
 		displayFolder: 03 Projection\Parameters
 		lineageTag: 692705a7-7c77-43b7-887e-0fbf2e35ec21
 
@@ -3299,7 +3307,7 @@ table _Measures
 		formatStringDefinition = VAR _d = [Monthly Chart Change %] RETURN IF(ISBLANK(_d), SWITCH([Selected Metric Key], "ppd", "\$#,0.0", "ql", "#,0", "\$#,0"), """" & IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0%") & """")
 
 	/// Teal up, orange down; ink when there is no comparison (2024).
-	measure 'Monthly Chart Change Colour' = VAR _d = [Monthly Chart Change %] RETURN IF(ISBLANK(_d), "#0B152E", IF(_d >= 0, "#0E8AA0", "#F2660A"))
+	measure 'Monthly Chart Change Colour' = VAR _d = [Monthly Chart Change %] RETURN IF(ISBLANK(_d), "#0B152E", IF(IF([Selected Metric Key] = "spend", _d <= 0, _d >= 0), "#0E8AA0", "#F2660A"))
 		displayFolder: 01 Overview\Monthly Chart
 		lineageTag: bd6cb5d3-f957-5d98-b1bc-a19b13b934dd
 
@@ -3361,7 +3369,7 @@ table _Measures
 			        & "<text x='" & (__x + 22) & "' y='" & __y & "' font-size='13' fill='#0B152E'>" & [n] & "</text>"
 			        & "<text x='" & (__x + 212) & "' y='" & __y & "' font-size='13' font-weight='700' fill='#0B152E' text-anchor='end'>" & SWITCH(_k, "ql", FORMAT([v], "#,0"), "ppd", "$" & FORMAT([v], "0.0"), (VAR __a = ABS([v]) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k"))))) & "</text>"
 			        & IF(NOT ISBLANK([p]) && [p] <> 0,
-			            "<text x='" & (__x + 292) & "' y='" & __y & "' font-size='12' font-weight='700' fill='" & IF(__d >= 0, "#0E8AA0", "#F2660A") & "' text-anchor='end'>"
+			            "<text x='" & (__x + 292) & "' y='" & __y & "' font-size='12' font-weight='700' fill='" & IF(IF(_k = "spend", __d <= 0, __d >= 0), "#0E8AA0", "#F2660A") & "' text-anchor='end'>"
 			            & IF(__d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(__d), "0%") & "</text>"),
 			    "", [i], ASC)
 			VAR _more = COUNTROWS(_u) - 10
@@ -4296,6 +4304,7 @@ table _Measures
 			VAR _r = [Scenario Region Selected]
 			VAR _rt = SWITCH(_r, "All regions", "all regions", "Others", "Others (global campaigns)", _r)
 			VAR _t = "Marketing Channel Intelligence " & UNICHAR(183) & " What-if budget moves at Jan" & UNICHAR(8211) & "Nov " & [Selected Year] & " YTD rates, " & _rt
+			    & " " & UNICHAR(183) & " " & SELECTEDVALUE('Dim_Attribution Model'[Model Label], "Linear") & " attribution"
 			    & " " & UNICHAR(183) & " Data to " & FORMAT([Data End Date], "d mmm yyyy") & " " & UNICHAR(183) & " Synthetic data"
 			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1150' height='26' viewBox='0 0 1150 26' font-family='Segoe UI, sans-serif'>"
 			    & "<text x='0' y='19' font-size='16' fill='#59688C'>" & _t & "</text></svg>"
@@ -4341,9 +4350,9 @@ table _Measures
 			VAR _d1 = _n1 - _b1
 			VAR _row1 = "<text x='0' y='151' font-size='13' font-weight='600' fill='#0B152E'>Trade Shows</text>"
 			    & IF(ISBLANK(_b1),
-			        "<text x='152' y='151' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='550' y='151' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
-			        "<text x='152' y='151' font-size='12' fill='#59688C' text-anchor='end'>" & _b1 & "%" & "</text>"
-			        & "<text x='550' y='151' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & _n1 & "% " & UNICHAR(183) & " " & (VAR __a = ABS(_n1 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
+			        "<text x='140' y='151' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='540' y='151' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
+			        "<text x='140' y='151' font-size='12' fill='#59688C' text-anchor='end'>" & _b1 & "%" & "</text>"
+			        & "<text x='540' y='151' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & (VAR __a = ABS(_n1 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
 			        & "<text x='596' y='151' font-size='12' font-weight='700' text-anchor='end' fill='" & IF(_d1 > 0, "#0E8AA0", IF(_d1 < 0, "#F2660A", "#59688C")) & "'>"
 			        & IF(_d1 = 0, "0 pp", IF(_d1 > 0, "+", UNICHAR(8722)) & ABS(_d1) & " pp") & "</text>")
 			VAR _b2 = MAXX(FILTER(_sc, Dim_Channel[Channel] = "Paid Search"), [@base])
@@ -4351,9 +4360,9 @@ table _Measures
 			VAR _d2 = _n2 - _b2
 			VAR _row2 = "<text x='0' y='189' font-size='13' font-weight='600' fill='#0B152E'>Paid Search</text>"
 			    & IF(ISBLANK(_b2),
-			        "<text x='152' y='189' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='550' y='189' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
-			        "<text x='152' y='189' font-size='12' fill='#59688C' text-anchor='end'>" & _b2 & "%" & "</text>"
-			        & "<text x='550' y='189' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & _n2 & "% " & UNICHAR(183) & " " & (VAR __a = ABS(_n2 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
+			        "<text x='140' y='189' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='540' y='189' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
+			        "<text x='140' y='189' font-size='12' fill='#59688C' text-anchor='end'>" & _b2 & "%" & "</text>"
+			        & "<text x='540' y='189' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & (VAR __a = ABS(_n2 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
 			        & "<text x='596' y='189' font-size='12' font-weight='700' text-anchor='end' fill='" & IF(_d2 > 0, "#0E8AA0", IF(_d2 < 0, "#F2660A", "#59688C")) & "'>"
 			        & IF(_d2 = 0, "0 pp", IF(_d2 > 0, "+", UNICHAR(8722)) & ABS(_d2) & " pp") & "</text>")
 			VAR _b3 = MAXX(FILTER(_sc, Dim_Channel[Channel] = "Display"), [@base])
@@ -4361,9 +4370,9 @@ table _Measures
 			VAR _d3 = _n3 - _b3
 			VAR _row3 = "<text x='0' y='227' font-size='13' font-weight='600' fill='#0B152E'>Display</text>"
 			    & IF(ISBLANK(_b3),
-			        "<text x='152' y='227' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='550' y='227' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
-			        "<text x='152' y='227' font-size='12' fill='#59688C' text-anchor='end'>" & _b3 & "%" & "</text>"
-			        & "<text x='550' y='227' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & _n3 & "% " & UNICHAR(183) & " " & (VAR __a = ABS(_n3 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
+			        "<text x='140' y='227' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='540' y='227' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
+			        "<text x='140' y='227' font-size='12' fill='#59688C' text-anchor='end'>" & _b3 & "%" & "</text>"
+			        & "<text x='540' y='227' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & (VAR __a = ABS(_n3 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
 			        & "<text x='596' y='227' font-size='12' font-weight='700' text-anchor='end' fill='" & IF(_d3 > 0, "#0E8AA0", IF(_d3 < 0, "#F2660A", "#59688C")) & "'>"
 			        & IF(_d3 = 0, "0 pp", IF(_d3 > 0, "+", UNICHAR(8722)) & ABS(_d3) & " pp") & "</text>")
 			VAR _b4 = MAXX(FILTER(_sc, Dim_Channel[Channel] = "Paid Social"), [@base])
@@ -4371,9 +4380,9 @@ table _Measures
 			VAR _d4 = _n4 - _b4
 			VAR _row4 = "<text x='0' y='265' font-size='13' font-weight='600' fill='#0B152E'>Paid Social</text>"
 			    & IF(ISBLANK(_b4),
-			        "<text x='152' y='265' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='550' y='265' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
-			        "<text x='152' y='265' font-size='12' fill='#59688C' text-anchor='end'>" & _b4 & "%" & "</text>"
-			        & "<text x='550' y='265' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & _n4 & "% " & UNICHAR(183) & " " & (VAR __a = ABS(_n4 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
+			        "<text x='140' y='265' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='540' y='265' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
+			        "<text x='140' y='265' font-size='12' fill='#59688C' text-anchor='end'>" & _b4 & "%" & "</text>"
+			        & "<text x='540' y='265' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & (VAR __a = ABS(_n4 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
 			        & "<text x='596' y='265' font-size='12' font-weight='700' text-anchor='end' fill='" & IF(_d4 > 0, "#0E8AA0", IF(_d4 < 0, "#F2660A", "#59688C")) & "'>"
 			        & IF(_d4 = 0, "0 pp", IF(_d4 > 0, "+", UNICHAR(8722)) & ABS(_d4) & " pp") & "</text>")
 			VAR _b5 = MAXX(FILTER(_sc, Dim_Channel[Channel] = "Partner Referral"), [@base])
@@ -4381,9 +4390,9 @@ table _Measures
 			VAR _d5 = _n5 - _b5
 			VAR _row5 = "<text x='0' y='303' font-size='13' font-weight='600' fill='#0B152E'>Partner Referral</text>"
 			    & IF(ISBLANK(_b5),
-			        "<text x='152' y='303' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='550' y='303' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
-			        "<text x='152' y='303' font-size='12' fill='#59688C' text-anchor='end'>" & _b5 & "%" & "</text>"
-			        & "<text x='550' y='303' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & _n5 & "% " & UNICHAR(183) & " " & (VAR __a = ABS(_n5 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
+			        "<text x='140' y='303' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='540' y='303' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
+			        "<text x='140' y='303' font-size='12' fill='#59688C' text-anchor='end'>" & _b5 & "%" & "</text>"
+			        & "<text x='540' y='303' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & (VAR __a = ABS(_n5 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
 			        & "<text x='596' y='303' font-size='12' font-weight='700' text-anchor='end' fill='" & IF(_d5 > 0, "#0E8AA0", IF(_d5 < 0, "#F2660A", "#59688C")) & "'>"
 			        & IF(_d5 = 0, "0 pp", IF(_d5 > 0, "+", UNICHAR(8722)) & ABS(_d5) & " pp") & "</text>")
 			VAR _b6 = MAXX(FILTER(_sc, Dim_Channel[Channel] = "Email Nurture"), [@base])
@@ -4391,9 +4400,9 @@ table _Measures
 			VAR _d6 = _n6 - _b6
 			VAR _row6 = "<text x='0' y='341' font-size='13' font-weight='600' fill='#0B152E'>Email Nurture</text>"
 			    & IF(ISBLANK(_b6),
-			        "<text x='152' y='341' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='550' y='341' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
-			        "<text x='152' y='341' font-size='12' fill='#59688C' text-anchor='end'>" & _b6 & "%" & "</text>"
-			        & "<text x='550' y='341' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & _n6 & "% " & UNICHAR(183) & " " & (VAR __a = ABS(_n6 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
+			        "<text x='140' y='341' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='540' y='341' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
+			        "<text x='140' y='341' font-size='12' fill='#59688C' text-anchor='end'>" & _b6 & "%" & "</text>"
+			        & "<text x='540' y='341' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & (VAR __a = ABS(_n6 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
 			        & "<text x='596' y='341' font-size='12' font-weight='700' text-anchor='end' fill='" & IF(_d6 > 0, "#0E8AA0", IF(_d6 < 0, "#F2660A", "#59688C")) & "'>"
 			        & IF(_d6 = 0, "0 pp", IF(_d6 > 0, "+", UNICHAR(8722)) & ABS(_d6) & " pp") & "</text>")
 			VAR _b7 = MAXX(FILTER(_sc, Dim_Channel[Channel] = "Webinars"), [@base])
@@ -4401,9 +4410,9 @@ table _Measures
 			VAR _d7 = _n7 - _b7
 			VAR _row7 = "<text x='0' y='379' font-size='13' font-weight='600' fill='#0B152E'>Webinars</text>"
 			    & IF(ISBLANK(_b7),
-			        "<text x='152' y='379' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='550' y='379' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
-			        "<text x='152' y='379' font-size='12' fill='#59688C' text-anchor='end'>" & _b7 & "%" & "</text>"
-			        & "<text x='550' y='379' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & _n7 & "% " & UNICHAR(183) & " " & (VAR __a = ABS(_n7 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
+			        "<text x='140' y='379' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='540' y='379' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
+			        "<text x='140' y='379' font-size='12' fill='#59688C' text-anchor='end'>" & _b7 & "%" & "</text>"
+			        & "<text x='540' y='379' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & (VAR __a = ABS(_n7 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
 			        & "<text x='596' y='379' font-size='12' font-weight='700' text-anchor='end' fill='" & IF(_d7 > 0, "#0E8AA0", IF(_d7 < 0, "#F2660A", "#59688C")) & "'>"
 			        & IF(_d7 = 0, "0 pp", IF(_d7 > 0, "+", UNICHAR(8722)) & ABS(_d7) & " pp") & "</text>")
 			VAR _b8 = MAXX(FILTER(_sc, Dim_Channel[Channel] = "Organic & Content"), [@base])
@@ -4411,9 +4420,9 @@ table _Measures
 			VAR _d8 = _n8 - _b8
 			VAR _row8 = "<text x='0' y='417' font-size='13' font-weight='600' fill='#0B152E'>Organic &amp; Content</text>"
 			    & IF(ISBLANK(_b8),
-			        "<text x='152' y='417' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='550' y='417' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
-			        "<text x='152' y='417' font-size='12' fill='#59688C' text-anchor='end'>" & _b8 & "%" & "</text>"
-			        & "<text x='550' y='417' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & _n8 & "% " & UNICHAR(183) & " " & (VAR __a = ABS(_n8 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
+			        "<text x='140' y='417' font-size='12' fill='#59688C' text-anchor='end'>" & "–" & "</text>" & "<text x='540' y='417' font-size='12' fill='#59688C' text-anchor='end'>" & "no spend" & "</text>",
+			        "<text x='140' y='417' font-size='12' fill='#59688C' text-anchor='end'>" & _b8 & "%" & "</text>"
+			        & "<text x='540' y='417' font-size='13' fill='#0B152E' font-weight='700' text-anchor='end'>" & (VAR __a = ABS(_n8 / 100 * _tot) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))) & "</text>"
 			        & "<text x='596' y='417' font-size='12' font-weight='700' text-anchor='end' fill='" & IF(_d8 > 0, "#0E8AA0", IF(_d8 < 0, "#F2660A", "#59688C")) & "'>"
 			        & IF(_d8 = 0, "0 pp", IF(_d8 > 0, "+", UNICHAR(8722)) & ABS(_d8) & " pp") & "</text>")
 			VAR _gap = _alloc - 100
@@ -4423,7 +4432,7 @@ table _Measures
 			VAR _cplPct = [Cost per Lead Improvement Value]
 			VAR _eF = IF(_cplPct = 0, UNICHAR(177) & "0%", IF(_cplPct > 0, "+", UNICHAR(8722)) & ABS(_cplPct) & "% leads per $ " & UNICHAR(183) & " CPL " & IF(_cplPct > 0, UNICHAR(8722), "+")
 			    & ROUND(ABS(1 / (1 + _cplPct / 100) - 1) * 100, 0) & "%")
-			VAR _dF = IF(_D > 0.0005, "+", IF(_D < -0.0005, UNICHAR(8722), UNICHAR(177))) & FORMAT(ABS(_D), "0.0") & " pp"
+			VAR _dF = IF(_D > 0.0005, "+", IF(_D < -0.0005, UNICHAR(8722), UNICHAR(177))) & FORMAT(ABS(_D), "0") & " pp"
 			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='596' height='548' viewBox='0 0 596 548' font-family='Segoe UI, sans-serif'>"
 			    & "<text x='0' y='23' font-size='20' font-weight='600' fill='#0B152E'>Marketing Investment Scenario Planner</text>"
 			    & "<rect x='0' y='38' width='214' height='21' rx='10.5' fill='#E6EEFF'/>"
@@ -4434,8 +4443,8 @@ table _Measures
 			    & "<text x='" & (_chkX - 6) & "' y='101' text-anchor='end'><tspan font-size='13' fill='#59688C'>New allocation </tspan><tspan font-size='16' font-weight='700' fill='" & IF(_gap = 0, "#0E8AA0", "#F2660A") & "'>" & _alloc & "%</tspan></text>"
 			    & "<rect x='" & _chkX & "' y='88' width='" & _chkW & "' height='18' rx='9' fill='" & IF(_gap = 0, "#E2F3F5", "#FEEBDD") & "'/>"
 			    & "<text x='" & (_chkX + _chkW / 2) & "' y='101' font-size='13' font-weight='600' text-anchor='middle' fill='" & IF(_gap = 0, "#0B6F80", "#B8470A") & "'>" & _chk & "</text>"
-			    & "<g font-size='12' fill='#59688C'><text x='0' y='122'>Channel</text><text x='152' y='122' text-anchor='end'>Base</text>"
-			    & "<text x='550' y='122' text-anchor='end'>New share " & UNICHAR(183) & " $</text><text x='596' y='122' text-anchor='end'>Change</text></g>"
+			    & "<g font-size='12' fill='#59688C'><text x='0' y='122'>Channel</text><text x='140' y='122' text-anchor='end'>Base</text>"
+			    & "<text x='382' y='122'>New share (type or drag)</text><text x='540' y='122' text-anchor='end'>Spend</text><text x='596' y='122' text-anchor='end'>Change</text></g>"
 			    & _row1 & _row2 & _row3 & _row4 & _row5 & _row6 & _row7 & _row8
 			    & "<rect x='0' y='444' width='596' height='1' fill='#DCE1ED'/>"
 			    & "<text x='0' y='467' font-size='15' font-weight='700' fill='#0B152E'>Scenario 2 " & UNICHAR(8211) & " Cost per lead improvement</text>"
@@ -4491,8 +4500,8 @@ table _Measures
 			    & "<text x='" & (_chkX - 6) & "' y='19' text-anchor='end'><tspan font-size='13' fill='#59688C'>New allocation </tspan><tspan font-size='16' font-weight='700' fill='" & IF(_gap = 0, "#0E8AA0", "#F2660A") & "'>" & _alloc & "%</tspan></text>"
 			    & "<rect x='" & _chkX & "' y='6' width='" & _chkW & "' height='18' rx='9' fill='" & IF(_gap = 0, "#E2F3F5", "#FEEBDD") & "'/>"
 			    & "<text x='" & (_chkX + _chkW / 2) & "' y='19' font-size='13' font-weight='600' text-anchor='middle' fill='" & IF(_gap = 0, "#0B6F80", "#B8470A") & "'>" & _chk & "</text>"
-			    & "<g font-size='12' fill='#59688C'><text x='0' y='40'>Channel</text><text x='152' y='40' text-anchor='end'>Base</text>"
-			    & "<text x='550' y='40' text-anchor='end'>New share " & UNICHAR(183) & " $</text><text x='596' y='40' text-anchor='end'>Change</text></g></svg>"
+			    & "<g font-size='12' fill='#59688C'><text x='0' y='40'>Channel</text><text x='140' y='40' text-anchor='end'>Base</text>"
+			    & "<text x='382' y='40'>New share</text><text x='540' y='40' text-anchor='end'>Spend</text><text x='596' y='40' text-anchor='end'>Change</text></g></svg>"
 			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
 		displayFolder: 03 Projection\Visuals
 		lineageTag: 3b8ea11f-a037-5a7d-8a02-5f9a40aaac7c
@@ -4515,7 +4524,7 @@ table _Measures
 	/// Page 3: Scenario 3 header and value on a white strip that covers the slider's number box.
 	measure 'Scenario Planner Overlay Lead Quality SVG' =
 			VAR _lq = [Lead Quality Value]
-			VAR _dF = IF(_lq > 0.0005, "+", IF(_lq < -0.0005, UNICHAR(8722), UNICHAR(177))) & FORMAT(ABS(_lq), "0.0") & " pp"
+			VAR _dF = IF(_lq > 0.0005, "+", IF(_lq < -0.0005, UNICHAR(8722), UNICHAR(177))) & FORMAT(ABS(_lq), "0") & " pp"
 			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='596' height='32' viewBox='0 0 596 32' font-family='Segoe UI, sans-serif'>"
 			    & "<rect width='596' height='32' fill='#FFFFFF'/><rect x='0' y='2' width='596' height='1' fill='#DCE1ED'/>"
 			    & "<text x='0' y='26' font-size='15' font-weight='700' fill='#0B152E'>Scenario 3 " & UNICHAR(8211) & " Lead quality</text>"
@@ -4571,11 +4580,11 @@ table _Measures
 			VAR _cw0 = LEN(_ct0) * 6.9 + 12
 			VAR _cx0 = 0 + 14 + _vw0 + 7
 			VAR _tile0 = "<rect x='0' y='0' width='285' height='78' rx='8' fill='#F3F6FC'/>"
-			    & "<text x='14' y='21' font-size='13' fill='#59688C'>Est. marketing-sourced qualified leads</text>"
+			    & "<text x='14' y='21' font-size='13' fill='#59688C'>Est. Marketing-Sourced Qualified Leads</text>"
 			    & "<text x='14' y='49' font-size='23' font-weight='700' fill='#0B152E'>" & _vt0 & "</text>"
 			    & "<rect x='" & _cx0 & "' y='32' width='" & _cw0 & "' height='18' rx='9' fill='" & IF(_up0, "#E2F3F5", IF(_dn0, "#FEEBDD", "#E9EDF3")) & "'/>"
 			    & "<text x='" & (_cx0 + _cw0 / 2) & "' y='45' font-size='12' font-weight='700' text-anchor='middle' fill='" & IF(_up0, "#0B6F80", IF(_dn0, "#B8470A", "#46536B")) & "'>" & _ct0 & "</text>"
-			    & "<text x='14' y='68' font-size='12' fill='#59688C'>YTD actual " & FORMAT(_b0, "#,0") & "</text>"
+			    & "<text x='14' y='68' font-size='12' fill='#59688C'>YTD actual " & FORMAT(_b0, "#,0") & " of " & FORMAT([Sales-Qualified Leads CY], "#,0") & " all" & "</text>"
 			VAR _b1 = [Baseline Pipeline]
 			VAR _v1 = IF(_ok, [Estimated Pipeline], _b1)
 			VAR _dl1 = _v1 - _b1
@@ -5099,7 +5108,8 @@ table _Measures
 
 	/// Number of Filters panel fields with a selection (channel group and channel count once).
 	measure 'Filters Active Count' =
-			INT(ISFILTERED(Dim_Campaign[Business Segment])) + INT(ISFILTERED(Dim_Campaign[Campaign Region]))
+			INT(SELECTEDVALUE('Dim_Attribution Model'[Model Label], "Linear") <> "Linear")
+			    + INT(ISFILTERED(Dim_Campaign[Business Segment])) + INT(ISFILTERED(Dim_Campaign[Campaign Region]))
 			    + INT(ISFILTERED(Dim_Channel[Channel Group]) || ISFILTERED(Dim_Channel[Channel])) + INT(ISFILTERED(Dim_Campaign[Business Line]))
 			    + INT(ISFILTERED(Dim_Campaign[Product Category])) + INT(ISFILTERED(Dim_Campaign[Target Segment])) + INT(ISFILTERED(Dim_Campaign[Campaign]))
 		formatString: 0
@@ -5247,6 +5257,867 @@ table _Measures
 	measure 'Funnel Tooltip Host' = " "
 		displayFolder: 01 Overview\Visuals
 		lineageTag: 45213ec8-b6a5-5778-a36c-8e6bd6c54362
+
+	/// KPI cards: title of the comparison row (LY, LQ or LM).
+	measure 'Card Compare Title' = [Compare Label]
+		displayFolder: 05 Cards
+		lineageTag: 3a693387-033f-5574-840a-19b41696e41b
+
+	/// KPI cards: title of the change row (vs LY, vs LQ or vs LM).
+	measure 'Card Change Title' = "vs " & [Compare Label]
+		displayFolder: 05 Cards
+		lineageTag: 71fe97b6-499e-5d96-9550-60a391c261d8
+
+	/// Pipeline Value card: the selected period's value as text.
+	measure 'Card P1 Pipeline Value Value' =
+			VAR _cy = [Pipeline Value CY]
+			RETURN IF(ISBLANK(_cy), "–", (VAR __a = ABS(_cy) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))))
+		displayFolder: 05 Cards
+		lineageTag: 13bbbf47-64c6-5500-bbc9-a42f1c9ca181
+
+	/// Pipeline Value card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P1 Pipeline Value Prior' =
+			VAR _cy = [Pipeline Value CY]
+			VAR _pp = [Pipeline Value PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))), "–")
+		displayFolder: 05 Cards
+		lineageTag: 3c42ca9f-fbab-53ca-9396-56cd33b1929a
+
+	/// Pipeline Value card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P1 Pipeline Value Prior Label' =
+			VAR _cy = [Pipeline Value CY]
+			VAR _pp = [Pipeline Value PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))), "–")
+		displayFolder: 05 Cards
+		lineageTag: fbf103d8-9eed-53da-9146-7367153910f6
+
+	/// Pipeline Value card: change vs the comparison period with an arrow (percent).
+	measure 'Card P1 Pipeline Value Change' =
+			VAR _cy = [Pipeline Value CY]
+			VAR _pp = [Pipeline Value PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0.0%"), "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: c12dcdeb-bd40-5151-abf3-ccae4473744a
+
+	/// Pipeline Value card: colour of the change, teal when better and orange when worse; higher is better.
+	measure 'Card P1 Pipeline Value Change Colour' =
+			VAR _cy = [Pipeline Value CY]
+			VAR _pp = [Pipeline Value PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: 283be6ba-5a2d-5b7d-9928-f33129718e70
+
+	/// Pipeline per $ card: the selected period's value as text.
+	measure 'Card P1 Pipeline per $ Value' =
+			VAR _cy = [Pipeline per $ CY]
+			RETURN IF(ISBLANK(_cy), "–", "$" & FORMAT(_cy, "0.0"))
+		displayFolder: 05 Cards
+		lineageTag: fd231c75-9b4c-53a9-b218-20a7c30393fd
+
+	/// Pipeline per $ card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P1 Pipeline per $ Prior' =
+			VAR _cy = [Pipeline per $ CY]
+			VAR _pp = [Pipeline per $ PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, "$" & FORMAT(_pp, "0.0"), "–")
+		displayFolder: 05 Cards
+		lineageTag: c25091b8-f4c3-5be2-a4b0-4ab179e6651b
+
+	/// Pipeline per $ card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P1 Pipeline per $ Prior Label' =
+			VAR _cy = [Pipeline per $ CY]
+			VAR _pp = [Pipeline per $ PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, "$" & FORMAT(_pp, "0.0"), "–")
+		displayFolder: 05 Cards
+		lineageTag: 0ae711b5-ff89-5d6a-ac29-368b56583aac
+
+	/// Pipeline per $ card: change vs the comparison period with an arrow (percent).
+	measure 'Card P1 Pipeline per $ Change' =
+			VAR _cy = [Pipeline per $ CY]
+			VAR _pp = [Pipeline per $ PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0.0%"), "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: cccd07d3-a7ea-5c4f-a59b-ff551e20a78a
+
+	/// Pipeline per $ card: colour of the change, teal when better and orange when worse; higher is better.
+	measure 'Card P1 Pipeline per $ Change Colour' =
+			VAR _cy = [Pipeline per $ CY]
+			VAR _pp = [Pipeline per $ PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: a383ecd2-b104-5985-9b75-7c285198e963
+
+	/// All Qualified Leads card: the selected period's value as text.
+	measure 'Card P1 All Qualified Leads Value' =
+			VAR _cy = [Sales-Qualified Leads CY]
+			RETURN IF(ISBLANK(_cy), "–", FORMAT(_cy, "#,0"))
+		displayFolder: 05 Cards
+		lineageTag: 55f39d5e-87f3-5765-94e2-a038b02191ca
+
+	/// All Qualified Leads card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P1 All Qualified Leads Prior' =
+			VAR _cy = [Sales-Qualified Leads CY]
+			VAR _pp = [Sales-Qualified Leads PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, FORMAT(_pp, "#,0"), "–")
+		displayFolder: 05 Cards
+		lineageTag: b247e7a3-f4b4-5eca-bde2-c27f35b85482
+
+	/// All Qualified Leads card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P1 All Qualified Leads Prior Label' =
+			VAR _cy = [Sales-Qualified Leads CY]
+			VAR _pp = [Sales-Qualified Leads PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, FORMAT(_pp, "#,0"), "–")
+		displayFolder: 05 Cards
+		lineageTag: 46702395-f8da-5e71-b148-f8be64020b09
+
+	/// All Qualified Leads card: change vs the comparison period with an arrow (percent).
+	measure 'Card P1 All Qualified Leads Change' =
+			VAR _cy = [Sales-Qualified Leads CY]
+			VAR _pp = [Sales-Qualified Leads PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0.0%"), "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: a34bc7f9-6bea-5246-967d-ce8816c9d484
+
+	/// All Qualified Leads card: colour of the change, teal when better and orange when worse; higher is better.
+	measure 'Card P1 All Qualified Leads Change Colour' =
+			VAR _cy = [Sales-Qualified Leads CY]
+			VAR _pp = [Sales-Qualified Leads PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: 22949013-7aba-5669-bdc3-33ba286e1c94
+
+	/// Attributed Revenue card: the selected period's value as text.
+	measure 'Card P1 Attributed Revenue Value' =
+			VAR _cy = [Attributed Revenue CY]
+			RETURN IF(ISBLANK(_cy), "–", (VAR __a = ABS(_cy) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))))
+		displayFolder: 05 Cards
+		lineageTag: c6d3f309-50fc-5c32-befa-95f4ca834db7
+
+	/// Attributed Revenue card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P1 Attributed Revenue Prior' =
+			VAR _cy = [Attributed Revenue CY]
+			VAR _pp = [Attributed Revenue PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))), "–")
+		displayFolder: 05 Cards
+		lineageTag: 786ed63d-7ba5-5dd7-bee5-7a7c8add7953
+
+	/// Attributed Revenue card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P1 Attributed Revenue Prior Label' =
+			VAR _cy = [Attributed Revenue CY]
+			VAR _pp = [Attributed Revenue PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))), "–")
+		displayFolder: 05 Cards
+		lineageTag: 6417d485-7f82-588f-8993-a45889023726
+
+	/// Attributed Revenue card: change vs the comparison period with an arrow (percent).
+	measure 'Card P1 Attributed Revenue Change' =
+			VAR _cy = [Attributed Revenue CY]
+			VAR _pp = [Attributed Revenue PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0.0%"), "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: faa383f0-d283-5640-a4c8-5456e72fb16a
+
+	/// Attributed Revenue card: colour of the change, teal when better and orange when worse; higher is better.
+	measure 'Card P1 Attributed Revenue Change Colour' =
+			VAR _cy = [Attributed Revenue CY]
+			VAR _pp = [Attributed Revenue PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: 4d103d12-5833-5eda-8b4f-9ead8f845b1b
+
+	/// Marketing Spend card: the selected period's value as text.
+	measure 'Card P1 Marketing Spend Value' =
+			VAR _cy = [Marketing Spend CY]
+			RETURN IF(ISBLANK(_cy), "–", (VAR __a = ABS(_cy) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))))
+		displayFolder: 05 Cards
+		lineageTag: 7861dfc0-5d51-5175-85eb-5060987b3f32
+
+	/// Marketing Spend card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P1 Marketing Spend Prior' =
+			VAR _cy = [Marketing Spend CY]
+			VAR _pp = [Marketing Spend PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))), "–")
+		displayFolder: 05 Cards
+		lineageTag: e4cc1af3-9fdd-581a-8515-96b5eea8d94b
+
+	/// Marketing Spend card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P1 Marketing Spend Prior Label' =
+			VAR _cy = [Marketing Spend CY]
+			VAR _pp = [Marketing Spend PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a < 100000, "$" & FORMAT(__a / 1000, "0.0") & "k", "$" & FORMAT(__a / 1000, "0") & "k")))), "–")
+		displayFolder: 05 Cards
+		lineageTag: 390b24e1-92b4-57f3-946e-08d3b0cfc8c9
+
+	/// Marketing Spend card: change vs the comparison period with an arrow (percent).
+	measure 'Card P1 Marketing Spend Change' =
+			VAR _cy = [Marketing Spend CY]
+			VAR _pp = [Marketing Spend PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0.0%"), "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: 88c3cd2c-6ebd-51cf-8cd0-8194b3bd7ed7
+
+	/// Marketing Spend card: colour of the change, teal when better and orange when worse; lower is better.
+	measure 'Card P1 Marketing Spend Change Colour' =
+			VAR _cy = [Marketing Spend CY]
+			VAR _pp = [Marketing Spend PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d <= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: 666caf52-07a9-5067-b147-27f3f651d28c
+
+	/// CPL card: the selected period's value as text.
+	measure 'Card P2 CPL Value' =
+			VAR _cy = [CPL CY]
+			RETURN IF(ISBLANK(_cy), "–", (VAR __a = ABS(_cy) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))))
+		displayFolder: 05 Cards
+		lineageTag: 7025051e-5cd6-540d-befe-a195342f26d0
+
+	/// CPL card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P2 CPL Prior' =
+			VAR _cy = [CPL CY]
+			VAR _pp = [CPL PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))), "–")
+		displayFolder: 05 Cards
+		lineageTag: a826ae28-6bc8-51e8-be1e-8ff95a6d2b4c
+
+	/// CPL card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P2 CPL Prior Label' =
+			VAR _cy = [CPL CY]
+			VAR _pp = [CPL PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))), "–")
+		displayFolder: 05 Cards
+		lineageTag: ffcf6cac-0f17-5892-9e4d-225146ff062c
+
+	/// CPL card: change vs the comparison period with an arrow (percent).
+	measure 'Card P2 CPL Change' =
+			VAR _cy = [CPL CY]
+			VAR _pp = [CPL PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0%"), "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: eb585f91-37f0-5afb-b6cd-53802d8afc7b
+
+	/// CPL card: colour of the change, teal when better and orange when worse; lower is better.
+	measure 'Card P2 CPL Change Colour' =
+			VAR _cy = [CPL CY]
+			VAR _pp = [CPL PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d <= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: 9cbfdfd2-492c-5cf1-8ea5-f7cf213c74d6
+
+	/// CPQL card: the selected period's value as text.
+	measure 'Card P2 CPQL Value' =
+			VAR _cy = [CPQL CY]
+			RETURN IF(ISBLANK(_cy), "–", (VAR __a = ABS(_cy) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))))
+		displayFolder: 05 Cards
+		lineageTag: e2d70d52-a7ec-5e44-972c-bf2df9b202e4
+
+	/// CPQL card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P2 CPQL Prior' =
+			VAR _cy = [CPQL CY]
+			VAR _pp = [CPQL PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))), "–")
+		displayFolder: 05 Cards
+		lineageTag: e017761e-c7e0-5a94-91c6-7d928e3af050
+
+	/// CPQL card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P2 CPQL Prior Label' =
+			VAR _cy = [CPQL CY]
+			VAR _pp = [CPQL PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, (VAR __a = ABS(_pp) RETURN IF(__a >= 10000000, "$" & FORMAT(__a / 1000000, "0.0") & "M", IF(__a >= 1000000, "$" & FORMAT(__a / 1000000, "0.00") & "M", IF(__a >= 10000, "$" & FORMAT(__a / 1000, "0") & "k", "$" & FORMAT(__a, "#,0"))))), "–")
+		displayFolder: 05 Cards
+		lineageTag: fa680b5c-1bbe-5fce-9955-191b2889fb9e
+
+	/// CPQL card: change vs the comparison period with an arrow (percent).
+	measure 'Card P2 CPQL Change' =
+			VAR _cy = [CPQL CY]
+			VAR _pp = [CPQL PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0%"), "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: 98f42a32-32cb-5c9b-a97e-58a59dcf846f
+
+	/// CPQL card: colour of the change, teal when better and orange when worse; lower is better.
+	measure 'Card P2 CPQL Change Colour' =
+			VAR _cy = [CPQL CY]
+			VAR _pp = [CPQL PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d <= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: 1bfd9a2b-7394-5fda-baa1-86ca5a776bb7
+
+	/// Qualification Rate card: the selected period's value as text.
+	measure 'Card P2 Qualification Rate Value' =
+			VAR _cy = [Qualification Rate CY]
+			RETURN IF(ISBLANK(_cy), "–", FORMAT(_cy, "0.0%"))
+		displayFolder: 05 Cards
+		lineageTag: 8539bd04-6d88-51c8-8c97-727f5b223dfe
+
+	/// Qualification Rate card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P2 Qualification Rate Prior' =
+			VAR _cy = [Qualification Rate CY]
+			VAR _pp = [Qualification Rate PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, FORMAT(_pp, "0.0%"), "–")
+		displayFolder: 05 Cards
+		lineageTag: e11ddcfe-0547-57a1-8a35-1adc7e138508
+
+	/// Qualification Rate card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P2 Qualification Rate Prior Label' =
+			VAR _cy = [Qualification Rate CY]
+			VAR _pp = [Qualification Rate PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, FORMAT(_pp, "0.0%"), "–")
+		displayFolder: 05 Cards
+		lineageTag: 0d5a4c0e-8c58-5113-ad48-f9a74c037cf3
+
+	/// Qualification Rate card: change vs the comparison period with an arrow (points).
+	measure 'Card P2 Qualification Rate Change' =
+			VAR _cy = [Qualification Rate CY]
+			VAR _pp = [Qualification Rate PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = (_cy - _pp) * 100
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0.0") & " pts", "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: 14dc5dc3-ef08-5e40-88be-8d8f48f40d60
+
+	/// Qualification Rate card: colour of the change, teal when better and orange when worse; higher is better.
+	measure 'Card P2 Qualification Rate Change Colour' =
+			VAR _cy = [Qualification Rate CY]
+			VAR _pp = [Qualification Rate PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = (_cy - _pp) * 100
+			RETURN IF(_has, IF(_d >= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: 98f9e60b-da43-5930-9b2d-cdbc8c375499
+
+	/// Pipeline per $ card: the selected period's value as text.
+	measure 'Card P2 Pipeline per $ Value' =
+			VAR _cy = [Attributed Pipeline per $ CY]
+			RETURN IF(ISBLANK(_cy), "–", "$" & FORMAT(_cy, "0.0"))
+		displayFolder: 05 Cards
+		lineageTag: c8d9181d-2648-5e4a-b7e2-57cb560b3e06
+
+	/// Pipeline per $ card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P2 Pipeline per $ Prior' =
+			VAR _cy = [Attributed Pipeline per $ CY]
+			VAR _pp = [Attributed Pipeline per $ PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, "$" & FORMAT(_pp, "0.0"), "–")
+		displayFolder: 05 Cards
+		lineageTag: 0b5c1a7b-fc79-5458-a717-22a35d6f1ce3
+
+	/// Pipeline per $ card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P2 Pipeline per $ Prior Label' =
+			VAR _cy = [Attributed Pipeline per $ CY]
+			VAR _pp = [Attributed Pipeline per $ PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, "$" & FORMAT(_pp, "0.0"), "–")
+		displayFolder: 05 Cards
+		lineageTag: 733a01c1-7bfb-5479-a2b6-1fa56b47678d
+
+	/// Pipeline per $ card: change vs the comparison period with an arrow (percent).
+	measure 'Card P2 Pipeline per $ Change' =
+			VAR _cy = [Attributed Pipeline per $ CY]
+			VAR _pp = [Attributed Pipeline per $ PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0%"), "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: 9e74d4a9-cc96-55f9-840c-2a03a50815a9
+
+	/// Pipeline per $ card: colour of the change, teal when better and orange when worse; higher is better.
+	measure 'Card P2 Pipeline per $ Change Colour' =
+			VAR _cy = [Attributed Pipeline per $ CY]
+			VAR _pp = [Attributed Pipeline per $ PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = DIVIDE(_cy - _pp, _pp)
+			RETURN IF(_has, IF(_d >= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: fafced34-4862-5618-b775-09b6496afcce
+
+	/// Marketing ROI card: the selected period's value as text.
+	measure 'Card P2 Marketing ROI Value' =
+			VAR _cy = [Marketing ROI CY]
+			RETURN IF(ISBLANK(_cy), "–", FORMAT(_cy, "0.0") & "x")
+		displayFolder: 05 Cards
+		lineageTag: 10859cbd-486d-5833-aef1-5dfb440dde37
+
+	/// Marketing ROI card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P2 Marketing ROI Prior' =
+			VAR _cy = [Marketing ROI CY]
+			VAR _pp = [Marketing ROI PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, FORMAT(_pp, "0.0") & "x", "–")
+		displayFolder: 05 Cards
+		lineageTag: 3cc4678b-fb89-54b8-9f51-dccf0c1e5bbb
+
+	/// Marketing ROI card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P2 Marketing ROI Prior Label' =
+			VAR _cy = [Marketing ROI CY]
+			VAR _pp = [Marketing ROI PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, FORMAT(_pp, "0.0") & "x", "–")
+		displayFolder: 05 Cards
+		lineageTag: b250f978-939f-5afd-b1e2-30e35bdc9f7f
+
+	/// Marketing ROI card: change vs the comparison period with an arrow (x).
+	measure 'Card P2 Marketing ROI Change' =
+			VAR _cy = [Marketing ROI CY]
+			VAR _pp = [Marketing ROI PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = _cy - _pp
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0.0") & "x", "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: 48167256-62dd-557c-b553-229b251e3ad4
+
+	/// Marketing ROI card: colour of the change, teal when better and orange when worse; higher is better.
+	measure 'Card P2 Marketing ROI Change Colour' =
+			VAR _cy = [Marketing ROI CY]
+			VAR _pp = [Marketing ROI PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = _cy - _pp
+			RETURN IF(_has, IF(_d >= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: fa5515d2-b3ef-56f5-8a87-78ecee2ec2cb
+
+	/// QL-to-Opportunity Rate card: the selected period's value as text.
+	measure 'Card P2 QL-to-Opportunity Rate Value' =
+			VAR _cy = [QL-to-Opportunity Rate CY]
+			RETURN IF(ISBLANK(_cy), "–", FORMAT(_cy, "0.0%"))
+		displayFolder: 05 Cards
+		lineageTag: 3e163517-fd6e-544e-bcbc-3354a12b6cfa
+
+	/// QL-to-Opportunity Rate card: the comparison period's value (LY, LQ or LM, following Compare) as text; a dash when there is none.
+	measure 'Card P2 QL-to-Opportunity Rate Prior' =
+			VAR _cy = [QL-to-Opportunity Rate CY]
+			VAR _pp = [QL-to-Opportunity Rate PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN IF(_has, FORMAT(_pp, "0.0%"), "–")
+		displayFolder: 05 Cards
+		lineageTag: a761de64-2c33-5af8-b1c2-ae1a72b8d67f
+
+	/// QL-to-Opportunity Rate card (Page 2): title of the one-row comparison, e.g. LY $158.
+	measure 'Card P2 QL-to-Opportunity Rate Prior Label' =
+			VAR _cy = [QL-to-Opportunity Rate CY]
+			VAR _pp = [QL-to-Opportunity Rate PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			RETURN [Compare Label] & " " & IF(_has, FORMAT(_pp, "0.0%"), "–")
+		displayFolder: 05 Cards
+		lineageTag: 913997b7-9ce2-5ad3-8f49-f4ce6c3f71be
+
+	/// QL-to-Opportunity Rate card: change vs the comparison period with an arrow (points).
+	measure 'Card P2 QL-to-Opportunity Rate Change' =
+			VAR _cy = [QL-to-Opportunity Rate CY]
+			VAR _pp = [QL-to-Opportunity Rate PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = (_cy - _pp) * 100
+			RETURN IF(_has, IF(_d >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_d), "0.0") & " pts", "No earlier year")
+		displayFolder: 05 Cards
+		lineageTag: 32e98bae-8c8f-53b9-9253-de090d6d597b
+
+	/// QL-to-Opportunity Rate card: colour of the change, teal when better and orange when worse; higher is better.
+	measure 'Card P2 QL-to-Opportunity Rate Change Colour' =
+			VAR _cy = [QL-to-Opportunity Rate CY]
+			VAR _pp = [QL-to-Opportunity Rate PP]
+			VAR _has = [Has Comparison] = 1 && NOT ISBLANK(_pp) && _pp <> 0
+			VAR _d = (_cy - _pp) * 100
+			RETURN IF(_has, IF(_d >= 0, "#0E8AA0", "#F2660A"), "#59688C")
+		displayFolder: 05 Cards
+		lineageTag: acb0ec66-4381-5fda-9f66-8d59c3599fa0
+
+	/// Page 2 subtitle: the period line plus the attribution model in use (B5i: the switch sits in the Filters panel).
+	measure 'Page Subtitle Attribution SVG' =
+			VAR _t = SUBSTITUTE([Period Subtitle] & " " & UNICHAR(183) & " " & SELECTEDVALUE('Dim_Attribution Model'[Model Label], "Linear") & " attribution", "&", "&amp;")
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='1150' height='26' viewBox='0 0 1150 26' font-family='Segoe UI, sans-serif'>"
+			    & "<text x='0' y='19' font-size='16' fill='#59688C'>" & _t & "</text></svg>"
+			RETURN "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23")
+		displayFolder: 00 Base\Labels
+		lineageTag: 98046afc-90e8-520b-82f6-92022aa79d82
+		dataCategory: ImageUrl
+
+	/// (old, kept hidden for the B5j A/B check) QL-to-Opportunity Rate, blank under 10 eligible qualified leads (as in the mock-up table).
+	measure 'QL-to-Opportunity Rate CY (Shown) (old)' = IF([Eligible Qualified Leads CY] >= 10, [QL-to-Opportunity Rate CY])
+		formatString: 0.0%
+		isHidden
+		displayFolder: 02 Channel\Table
+		lineageTag: 70f1501a-8817-5970-8736-c9aad58e78d8
+
+	/// (old, kept hidden for the B5j A/B check) Closed-Won Rate, blank under 5 closed deals.
+	measure 'Closed-Won Rate CY (Shown) (old)' = IF([Closed Deals CY] >= 5, [Closed-Won Rate CY])
+		formatString: 0.0%
+		isHidden
+		displayFolder: 02 Channel\Table
+		lineageTag: 7268405c-5c18-56fb-9979-91b30e2b8472
+
+	/// Eligible qualified leads in the current period from agg_campaign_day; equals [Eligible Qualified Leads CY].
+	measure 'Eligible Qualified Leads CY (Campaign Day)' =
+			VAR _s = [CY Start]
+			VAR _e = [CY End]
+			VAR _v =
+			    CALCULATE(
+			        SUM('Fact_Campaign Day'[Eligible QLs]),
+			        REMOVEFILTERS(Dim_Date),
+			        DATESBETWEEN(Dim_Date[Date], _s, _e),
+			        KEEPFILTERS(Dim_Campaign[Is Marketing Campaign] = TRUE())
+			    )
+			RETURN IF(_v <> 0, _v)
+		formatString: #,0
+		isHidden
+		displayFolder: 02 Channel\Campaign Day
+		lineageTag: 83117ced-6744-5585-a44f-8e2de0453df8
+
+	/// Converted qualified leads in the current period from agg_campaign_day; equals [Converted Qualified Leads CY].
+	measure 'Converted Qualified Leads CY (Campaign Day)' =
+			VAR _s = [CY Start]
+			VAR _e = [CY End]
+			VAR _v =
+			    CALCULATE(
+			        SUM('Fact_Campaign Day'[Converted QLs]),
+			        REMOVEFILTERS(Dim_Date),
+			        DATESBETWEEN(Dim_Date[Date], _s, _e),
+			        KEEPFILTERS(Dim_Campaign[Is Marketing Campaign] = TRUE())
+			    )
+			RETURN IF(_v <> 0, _v)
+		formatString: #,0
+		isHidden
+		displayFolder: 02 Channel\Campaign Day
+		lineageTag: c002450d-3043-5035-8af1-3bd3564457e3
+
+	/// Marketing-sourced closed deals in the current period from agg_campaign_day; equals [Closed Deals CY].
+	measure 'Closed Deals CY (Campaign Day)' =
+			VAR _s = [CY Start]
+			VAR _e = [CY End]
+			VAR _v =
+			    CALCULATE(
+			        SUM('Fact_Campaign Day'[Closed Deals]),
+			        REMOVEFILTERS(Dim_Date),
+			        DATESBETWEEN(Dim_Date[Date], _s, _e)
+			    )
+			RETURN IF(_v <> 0, _v)
+		formatString: #,0
+		isHidden
+		displayFolder: 02 Channel\Campaign Day
+		lineageTag: 5d5765db-139b-5aee-9ad9-9e737b14a5c6
+
+	/// Marketing-sourced won deals in the current period from agg_campaign_day; equals [Closed-Won CY].
+	measure 'Closed-Won CY (Campaign Day)' =
+			VAR _s = [CY Start]
+			VAR _e = [CY End]
+			VAR _v =
+			    CALCULATE(
+			        SUM('Fact_Campaign Day'[Won Deals]),
+			        REMOVEFILTERS(Dim_Date),
+			        DATESBETWEEN(Dim_Date[Date], _s, _e)
+			    )
+			RETURN IF(_v <> 0, _v)
+		formatString: #,0
+		isHidden
+		displayFolder: 02 Channel\Campaign Day
+		lineageTag: 05403e63-2aee-52dc-992a-52632aae1043
+
+	/// (old, kept hidden for the B5j A/B check) Campaign qualification rate on leads created Jan-Sep of the selected year (60-day cohort); blank under 20 leads.
+	measure 'Campaign Qualification Rate (old)' =
+			VAR _y = YEAR([CY Start])
+			VAR _em = MONTH([Data End Date])
+			VAR _range = DATESBETWEEN(Dim_Date[Date], DATE(_y, 1, 1), EOMONTH(DATE(_y, _em - 2, 1), 0))
+			VAR _leads = CALCULATE(COUNTROWS(Fact_Lead), REMOVEFILTERS(Dim_Date), _range)
+			VAR _q = CALCULATE(COUNTROWS(Fact_Lead), REMOVEFILTERS(Dim_Date), _range, Fact_Lead[Is Qualified] = TRUE())
+			RETURN
+			    IF(_leads >= 20, DIVIDE(_q, _leads))
+		formatString: 0.0%
+		isHidden
+		displayFolder: 02 Channel\Campaign Ranking
+		lineageTag: a8e163d4-c101-56a7-b2b6-cb6bab87cdc2
+
+	/// (old, kept hidden for the B5j A/B check) Campaign QL-to-Opportunity Rate; blank under 10 eligible qualified leads.
+	measure 'Campaign QL-to-Opportunity Rate (old)' = IF([Eligible Qualified Leads CY] >= 10, [QL-to-Opportunity Rate CY])
+		formatString: 0.0%
+		isHidden
+		displayFolder: 02 Channel\Campaign Ranking
+		lineageTag: 6df4cec3-4dcf-5d06-b7b3-7054d123cc1e
+
+	/// (old, kept hidden for the B5j A/B check) Campaign Closed-Won Rate; blank under 5 closed deals.
+	measure 'Campaign Closed-Won Rate (old)' = IF([Closed Deals CY] >= 5, [Closed-Won Rate CY])
+		formatString: 0.0%
+		isHidden
+		displayFolder: 02 Channel\Campaign Ranking
+		lineageTag: 52460ee3-e1fc-524e-bba6-d1190eb62ad7
+
+	/// Marketing-sourced qualified leads of the period on one link of 'Lead Flow Link' (channel -> Opportunities / No opportunity yet, Opportunities -> outcome; Unattributed left out). Blank when the link has none; the stage-3 stub is 0 while No opportunity yet has leads. Read by the Sankey Weight and the tooltip.
+	measure 'Lead Flow Link Leads' =
+			VAR _stage = SELECTEDVALUE('Lead Flow Link'[Stage])
+			VAR _dst = SELECTEDVALUE('Lead Flow Link'[Destination])
+			VAR _src = SELECTEDVALUE('Lead Flow Link'[Source])
+			VAR _v =
+			    SWITCH(_stage,
+			        1, CALCULATE([Sales-Qualified Leads CY], KEEPFILTERS(TREATAS({_src}, Dim_Channel[Channel])), KEEPFILTERS(Fact_Lead[Opportunity Flow] = _dst)),
+			        2, CALCULATE([Sales-Qualified Leads CY], KEEPFILTERS(FILTER(ALL(Dim_Channel[Channel Group]), LEN(Dim_Channel[Channel Group]) > 0 && Dim_Channel[Channel Group] <> "Unattributed")), KEEPFILTERS(Fact_Lead[Lead Outcome] = _dst)),
+			        3, IF(CALCULATE([Sales-Qualified Leads CY], KEEPFILTERS(FILTER(ALL(Dim_Channel[Channel Group]), LEN(Dim_Channel[Channel Group]) > 0 && Dim_Channel[Channel Group] <> "Unattributed")), KEEPFILTERS(Fact_Lead[Opportunity Flow] = "No opportunity yet")) > 0, 0))
+			RETURN IF(_stage = 3, _v, IF(_v > 0, _v))
+		formatString: #,0
+		displayFolder: 02 Channel\Lead Flow
+		lineageTag: eb5ca018-d98c-5b9e-b4c9-48924849902d
+
+	/// Weight of the Page 2 lead-flow Sankey: [Lead Flow Link Leads] on each link; on a source row (subtotal, not drawn) the source's sort key, so the visual's implicit ascending sort by Weight stacks the nodes in report order.
+	measure 'Lead Flow Weight' =
+			IF(ISINSCOPE('Lead Flow Link'[Destination]),
+			    [Lead Flow Link Leads],
+			    IF(NOT ISEMPTY(FILTER(VALUES('Lead Flow Link'[Destination]), NOT ISBLANK([Lead Flow Link Leads]))), MIN('Lead Flow Link'[Source Sort])))
+		formatString: #,0
+		displayFolder: 02 Channel\Lead Flow
+		lineageTag: 181d0274-2de9-5fe3-90d1-02247db6cea8
+
+	/// Report-page tooltip of the Page 2 lead-flow Sankey. Channel node: name, qualified leads, reached opportunity (or share of qualified leads), Closed-Won, Closed-Lost, Still open. Ribbon: from, to, qualified leads, share of the source.
+	measure 'Lead Flow Tooltip SVG' =
+			VAR _src = SELECTEDVALUE('Lead Flow Link'[Source])
+			VAR _dst = SELECTEDVALUE('Lead Flow Link'[Destination])
+			VAR _stage = MIN('Lead Flow Link'[Stage])
+			VAR _link = ISFILTERED('Lead Flow Link'[Destination]) && NOT ISBLANK(_dst) && _stage <> 3
+			VAR _all = FILTER(ALL(Dim_Channel[Channel], Dim_Channel[Channel Group]), LEN(Dim_Channel[Channel Group]) > 0 && Dim_Channel[Channel Group] <> "Unattributed")
+			VAR _chs = SELECTCOLUMNS(
+			    FILTER(_all, IF(_stage = 1, Dim_Channel[Channel] = _src, TRUE())),
+			    "@c", Dim_Channel[Channel])
+			VAR _q = CALCULATE([Sales-Qualified Leads CY], KEEPFILTERS(TREATAS(_chs, Dim_Channel[Channel])))
+			VAR _o = CALCULATE([Sales-Qualified Leads CY], KEEPFILTERS(TREATAS(_chs, Dim_Channel[Channel])), KEEPFILTERS(Fact_Lead[Opportunity Flow] = "Opportunities"))
+			VAR _w = CALCULATE([Sales-Qualified Leads CY], KEEPFILTERS(TREATAS(_chs, Dim_Channel[Channel])), KEEPFILTERS(Fact_Lead[Lead Outcome] = "Closed-Won"))
+			VAR _l = CALCULATE([Sales-Qualified Leads CY], KEEPFILTERS(TREATAS(_chs, Dim_Channel[Channel])), KEEPFILTERS(Fact_Lead[Lead Outcome] = "Closed-Lost"))
+			VAR _op = CALCULATE([Sales-Qualified Leads CY], KEEPFILTERS(TREATAS(_chs, Dim_Channel[Channel])), KEEPFILTERS(Fact_Lead[Lead Outcome] = "Still open"))
+			VAR _n = [Lead Flow Link Leads]
+			VAR _from = IF(_stage = 2, _o, _q)
+			VAR _title = IF(_link, _src & " " & UNICHAR(8594) & " " & _dst, _src)
+			VAR _rows =
+			    IF(_link,
+			        "<text x='14' y='50' font-size='13' fill='#59688C'>From</text><text x='176' y='50' font-size='13' font-weight='600' fill='#0B152E'>" & SUBSTITUTE(_src, "&", "&amp;") & "</text>" & "<text x='14' y='72' font-size='13' fill='#59688C'>To</text><text x='176' y='72' font-size='13' font-weight='600' fill='#0B152E'>" & SUBSTITUTE(_dst, "&", "&amp;") & "</text>"
+			            & "<text x='14' y='94' font-size='13' fill='#59688C'>Qualified leads</text><text x='176' y='94' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_n, "#,0") & "</text>" & "<text x='14' y='116' font-size='13' fill='#59688C'>Share of source</text><text x='176' y='116' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(DIVIDE(_n, _from), "0%") & "</text>",
+			    IF(_stage = 3,
+			        "<text x='14' y='50' font-size='13' fill='#59688C'>Qualified leads</text><text x='176' y='50' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_q - _o, "#,0") & "</text>" & "<text x='14' y='72' font-size='13' fill='#59688C'>Share of qualified leads</text><text x='176' y='72' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(DIVIDE(_q - _o, _q), "0%") & "</text>",
+			    IF(_stage = 2,
+			        "<text x='14' y='50' font-size='13' fill='#59688C'>Qualified leads</text><text x='176' y='50' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_o, "#,0") & "</text>" & "<text x='14' y='72' font-size='13' fill='#59688C'>Share of qualified leads</text><text x='176' y='72' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(DIVIDE(_o, _q), "0%") & "</text>"
+			            & "<text x='14' y='94' font-size='13' fill='#59688C'>Closed-Won</text><text x='176' y='94' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_w, "#,0") & "</text>" & "<text x='14' y='116' font-size='13' fill='#59688C'>Closed-Lost</text><text x='176' y='116' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_l, "#,0") & "</text>" & "<text x='14' y='138' font-size='13' fill='#59688C'>Still open</text><text x='176' y='138' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_op, "#,0") & "</text>",
+			        "<text x='14' y='50' font-size='13' fill='#59688C'>Qualified leads</text><text x='176' y='50' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_q, "#,0") & "</text>" & "<text x='14' y='72' font-size='13' fill='#59688C'>Reached opportunity</text><text x='176' y='72' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(DIVIDE(_o, _q), "0%") & "</text>"
+			            & "<text x='14' y='94' font-size='13' fill='#59688C'>Closed-Won</text><text x='176' y='94' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_w, "#,0") & "</text>" & "<text x='14' y='116' font-size='13' fill='#59688C'>Closed-Lost</text><text x='176' y='116' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_l, "#,0") & "</text>" & "<text x='14' y='138' font-size='13' fill='#59688C'>Still open</text><text x='176' y='138' font-size='13' font-weight='600' fill='#0B152E'>" & FORMAT(_op, "#,0") & "</text>")))
+			VAR _svg = "<svg xmlns='http://www.w3.org/2000/svg' width='330' height='150' viewBox='0 0 330 150' font-family='Segoe UI, sans-serif'>"
+			    & "<rect width='330' height='150' fill='#FFFFFF'/>"
+			    & "<text x='14' y='24' font-size='14' font-weight='700' fill='#0B152E'>" & SUBSTITUTE(_title, "&", "&amp;") & "</text>"
+			    & _rows & "</svg>"
+			RETURN IF(NOT ISBLANK(_src) && _src <> " ", "data:image/svg+xml;utf8," & SUBSTITUTE(SUBSTITUTE(_svg, "%", "%25"), "#", "%23"))
+		displayFolder: 02 Channel\Lead Flow
+		lineageTag: 9c99dedd-172b-5f87-bea6-d53bbbe53f5c
+		dataCategory: ImageUrl
+
+	/// Marker colour of the Pipeline Value card sparkline: teal on the best month of the 12-month window (highest [Pipeline Value Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'Pipeline Value Trend Marker Colour' =
+			VAR _v = [Pipeline Value Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [Pipeline Value Trend])
+			VAR _lo = MINX(_months, [Pipeline Value Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _hi, "#0E8AA0",
+			            _v = _lo, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: 7074a657-5666-5dab-8b7b-649e44331645
+
+	/// Marker colour of the Pipeline per $ card sparkline: teal on the best month of the 12-month window (highest [Pipeline per $ Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'Pipeline per $ Trend Marker Colour' =
+			VAR _v = [Pipeline per $ Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [Pipeline per $ Trend])
+			VAR _lo = MINX(_months, [Pipeline per $ Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _hi, "#0E8AA0",
+			            _v = _lo, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: eaa4c585-3568-5307-a397-0ef88e6c7ad9
+
+	/// Marker colour of the All Qualified Leads card sparkline: teal on the best month of the 12-month window (highest [Sales-Qualified Leads Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'Sales-Qualified Leads Trend Marker Colour' =
+			VAR _v = [Sales-Qualified Leads Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [Sales-Qualified Leads Trend])
+			VAR _lo = MINX(_months, [Sales-Qualified Leads Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _hi, "#0E8AA0",
+			            _v = _lo, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: 1914071a-b4fb-5819-b64c-3b15e9b5f2eb
+
+	/// Marker colour of the Attributed Revenue card sparkline: teal on the best month of the 12-month window (highest [Attributed Revenue Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'Attributed Revenue Trend Marker Colour' =
+			VAR _v = [Attributed Revenue Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [Attributed Revenue Trend])
+			VAR _lo = MINX(_months, [Attributed Revenue Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _hi, "#0E8AA0",
+			            _v = _lo, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: 6e7b7f04-4341-53af-b5a5-6b9e34a1bb0c
+
+	/// Marker colour of the Marketing Spend card sparkline: teal on the best month of the 12-month window (lowest [Marketing Spend Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'Marketing Spend Trend Marker Colour' =
+			VAR _v = [Marketing Spend Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [Marketing Spend Trend])
+			VAR _lo = MINX(_months, [Marketing Spend Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _lo, "#0E8AA0",
+			            _v = _hi, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: 62dfa4f6-7976-5c24-ac34-5b986d4f332f
+
+	/// Marker colour of the CPL card sparkline: teal on the best month of the 12-month window (lowest [CPL Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'CPL Trend Marker Colour' =
+			VAR _v = [CPL Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [CPL Trend])
+			VAR _lo = MINX(_months, [CPL Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _lo, "#0E8AA0",
+			            _v = _hi, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: f7d0ac4f-0b18-5744-9ed6-c36a2012e409
+
+	/// Marker colour of the CPQL card sparkline: teal on the best month of the 12-month window (lowest [CPQL Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'CPQL Trend Marker Colour' =
+			VAR _v = [CPQL Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [CPQL Trend])
+			VAR _lo = MINX(_months, [CPQL Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _lo, "#0E8AA0",
+			            _v = _hi, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: e58b36b4-b6f5-51ba-92b2-0aad8772e888
+
+	/// Marker colour of the Qualification Rate card sparkline: teal on the best month of the 12-month window (highest [Qualification Rate Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'Qualification Rate Trend Marker Colour' =
+			VAR _v = [Qualification Rate Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [Qualification Rate Trend])
+			VAR _lo = MINX(_months, [Qualification Rate Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _hi, "#0E8AA0",
+			            _v = _lo, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: 5e8fa142-a163-569e-9b5c-718fb74f5a88
+
+	/// Marker colour of the Pipeline per $ card sparkline: teal on the best month of the 12-month window (highest [Attributed Pipeline per $ Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'Attributed Pipeline per $ Trend Marker Colour' =
+			VAR _v = [Attributed Pipeline per $ Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [Attributed Pipeline per $ Trend])
+			VAR _lo = MINX(_months, [Attributed Pipeline per $ Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _hi, "#0E8AA0",
+			            _v = _lo, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: 1d32a591-5bad-56aa-968d-a38ea7a1652d
+
+	/// Marker colour of the Marketing ROI card sparkline: teal on the best month of the 12-month window (highest [Marketing ROI Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'Marketing ROI Trend Marker Colour' =
+			VAR _v = [Marketing ROI Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [Marketing ROI Trend])
+			VAR _lo = MINX(_months, [Marketing ROI Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _hi, "#0E8AA0",
+			            _v = _lo, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: 3f8959dd-1e9a-5a00-8ed8-56135d4ba324
+
+	/// Marker colour of the QL-to-Opportunity Rate card sparkline: teal on the best month of the 12-month window (highest [QL-to-Opportunity Rate Trend]), orange on the worst, transparent elsewhere (B5l).
+	measure 'QL-to-Opportunity Rate Trend Marker Colour' =
+			VAR _v = [QL-to-Opportunity Rate Trend]
+			VAR _months = ALLSELECTED(Dim_Date[Month Start])
+			VAR _hi = MAXX(_months, [QL-to-Opportunity Rate Trend])
+			VAR _lo = MINX(_months, [QL-to-Opportunity Rate Trend])
+			RETURN
+			    IF(NOT ISBLANK(_v),
+			        SWITCH(TRUE(),
+			            _v = _hi, "#0E8AA0",
+			            _v = _lo, "#F2660A",
+			            "#FFFFFF00"))
+		isHidden
+		displayFolder: 05 Cards\Sparkline markers
+		lineageTag: 0b299c5e-129b-56cb-9951-eac333ff54c3
 
 	column Value
 		dataType: int64

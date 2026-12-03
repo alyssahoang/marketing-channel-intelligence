@@ -170,7 +170,7 @@ Then:
 
 - Secrets live only in App Service app settings (encrypted at rest) and in the deploying shell's environment. The script masks them in its output and suppresses az output for those calls. They are passed to `az` on the command line, visible to other processes on the deploying machine for a moment.
 - HTTPS only at the platform, plus HSTS from the app, and a redirect for any request that arrives over plain HTTP.
-- Headers on every response: Content-Security-Policy (same-origin only, no framing), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. The `Server` header names no Python version.
+- Headers on every response: Content-Security-Policy (same-origin only; framing by this site only, for `/demo`, which may also frame the Fabric report), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. The `Server` header names no Python version.
 - Errors: visitors get a plain sentence; stack traces and API error details go to the server log only.
 - Claude never writes DAX: one strict tool with enum arguments fills fixed read-only templates, and the identity has Viewer and Build only.
 - The package excludes tests, logs, the venv and `ask_mci.local.json`; the script stops if any of them slips in.

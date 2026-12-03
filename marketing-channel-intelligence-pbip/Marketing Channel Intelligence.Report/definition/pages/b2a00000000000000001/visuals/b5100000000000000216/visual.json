@@ -4,10 +4,10 @@
   "position": {
     "x": 1518,
     "y": 708,
-    "z": 37000,
+    "z": 45000,
     "height": 48,
     "width": 372,
-    "tabOrder": 37000
+    "tabOrder": 45000
   },
   "visual": {
     "visualType": "slicer",
@@ -59,13 +59,6 @@
               }
             },
             "singleSelect": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "strictSingleSelect": {
               "expr": {
                 "Literal": {
                   "Value": "false"

@@ -207,32 +207,127 @@
             }
           },
           "b2100000000000000101": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x46efb8e4cc92dde9d",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P1 Pipeline Value Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b2100000000000000102": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5xb1664a786e6af74de",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P1 Pipeline per $ Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b2100000000000000103": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x9cfe80cebf0042273",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P1 All Qualified Leads Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b2100000000000000104": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x5de5b2525cdff6419",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P1 Attributed Revenue Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b2100000000000000105": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x29b18e4c63548194b",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P1 Marketing Spend Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
@@ -268,7 +363,7 @@
                             "Version": 2,
                             "From": [
                               {
-                                "Name": "s",
+                                "Name": "m",
                                 "Entity": "Metric",
                                 "Type": 0
                               }
@@ -282,7 +377,7 @@
                                         "Column": {
                                           "Expression": {
                                             "SourceRef": {
-                                              "Source": "s"
+                                              "Source": "m"
                                             }
                                           },
                                           "Property": "Metric"
@@ -293,7 +388,7 @@
                                       [
                                         {
                                           "Literal": {
-                                            "Value": "'All Qualified Leads'"
+                                            "Value": "'Pipeline Value'"
                                           }
                                         }
                                       ]
@@ -411,36 +506,6 @@
                   "howCreated": 0
                 },
                 {
-                  "name": "b5x2e7f3462d58fde007",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Selected Metric Month LY"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "b5x5486cfc892b6a4cd2",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Monthly Chart CY"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
                   "name": "b5xc49e02b482dfc8598",
                   "type": "Advanced",
                   "expression": {
@@ -466,6 +531,36 @@
                         }
                       },
                       "Property": "Monthly Chart Change %"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x2e7f3462d58fde007",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Selected Metric Month LY"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x5486cfc892b6a4cd2",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Monthly Chart CY"
                     }
                   },
                   "howCreated": 0
@@ -577,21 +672,6 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "b5xf31646d4637aedeb4",
-                  "type": "Categorical",
-                  "expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "Dim_Channel"
-                        }
-                      },
-                      "Property": "Channel Short"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
                   "name": "b5xe7d6c2e1bc1934e7a",
                   "type": "Categorical",
                   "expression": {
@@ -602,6 +682,21 @@
                         }
                       },
                       "Property": "Model Label"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5xf31646d4637aedeb4",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Channel"
+                        }
+                      },
+                      "Property": "Channel Short"
                     }
                   },
                   "howCreated": 0
@@ -814,9 +909,215 @@
               "objects": {}
             }
           },
+          "b21000000000000001a1": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x82c57ba6761a4bf1e",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Pipeline Value Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b21000000000000001a2": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x88c25c86ff9eeab8c",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Pipeline per $ Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b21000000000000001a3": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5xe23f652df3f2225bf",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Sales-Qualified Leads Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b21000000000000001a4": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5xe35c9b61fec88d3e6",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Attributed Revenue Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b21000000000000001a5": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x113ea6142dceba132",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Marketing Spend Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
           "b5100000000000000002": {
             "singleVisual": {
               "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "b5100000000000000004": {
+            "singleVisual": {
+              "visualType": "textbox",
               "objects": {}
             }
           },

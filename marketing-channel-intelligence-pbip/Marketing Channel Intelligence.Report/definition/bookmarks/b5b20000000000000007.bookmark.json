@@ -207,44 +207,398 @@
             }
           },
           "b3000000000000000101": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x4579be4900f506ea1",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P2 CPL Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b3000000000000000102": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x79f05279d29d8ac1d",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P2 CPQL Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b3000000000000000103": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x1cb6168a2b7b75cbf",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P2 Qualification Rate Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b3000000000000000104": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x37bcda17612e7e407",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P2 Pipeline per $ Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b3000000000000000105": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x075adbe09d822ee2b",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P2 Marketing ROI Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
               "objects": {}
             }
           },
           "b3000000000000000106": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5xc83b04a7ee8803ffa",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Card P2 QL-to-Opportunity Rate Value"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "cardVisual",
+              "objects": {}
+            }
+          },
+          "b3000000000000000111": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5xa075f2418864170c5",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "CPL Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b3000000000000000112": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x69e538508f0919116",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "CPQL Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b3000000000000000113": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x904aa031cbe1b9044",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Qualification Rate Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b3000000000000000114": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x094cea508f9a41e0f",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Attributed Pipeline per $ Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b3000000000000000115": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x586536b163a31a82e",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Marketing ROI Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {}
+            }
+          },
+          "b3000000000000000116": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "b5x57a8f74f1be919679",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Dim_Date"
+                        }
+                      },
+                      "Property": "Month Start"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b5x029ce603eb420860f",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "QL-to-Opportunity Rate Trend"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "lineChart",
               "objects": {}
             }
           },
           "b3000000000000000201": {
             "singleVisual": {
-              "visualType": "image",
+              "visualType": "sankey02300D1BE6F5427989F3DE31CCA9E0F32020",
               "objects": {}
             }
           },
@@ -1425,6 +1779,9 @@
                     }
                   ]
                 }
+              },
+              "display": {
+                "mode": "hidden"
               }
             }
           },
@@ -1456,6 +1813,15 @@
             },
             "singleVisual": {
               "visualType": "card",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "b5200000000000000004": {
+            "singleVisual": {
+              "visualType": "textbox",
               "objects": {}
             }
           },

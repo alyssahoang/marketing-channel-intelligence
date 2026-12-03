@@ -1,0 +1,66 @@
+/// Links of the Page 2 lead-flow Sankey (Microsoft Sankey visual, B5k). Hidden and disconnected: [Lead Flow Weight] counts
+/// the qualified leads of the period on each link. Stage 1 channel -> opportunity, 2 opportunity -> outcome,
+/// 3 a zero-weight stub that makes "No opportunity yet" a source row (hover and colour key on the node itself).
+table 'Lead Flow Link'
+	isHidden
+	lineageTag: 2cbcdb80-ff6c-55fb-a72d-ae3d7b43cafd
+
+	column Source
+		dataType: string
+		isHidden
+		lineageTag: 36a9fe25-695f-52e5-ab6e-ead796eb7b2d
+		summarizeBy: none
+		sourceColumn: [Source]
+		sortByColumn: 'Source Sort'
+
+	column Destination
+		dataType: string
+		isHidden
+		lineageTag: 5dcc8577-1397-5125-bfb3-e97046b2c974
+		summarizeBy: none
+		sourceColumn: [Destination]
+		sortByColumn: 'Destination Sort'
+
+	column Stage
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a6bc73b7-6b1e-5bbb-b2e9-3b40c0c558e8
+		summarizeBy: none
+		sourceColumn: [Stage]
+
+	column 'Source Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7275a1d1-c31a-5e79-8028-52eb7de6ea91
+		summarizeBy: none
+		sourceColumn: [Source Sort]
+
+	column 'Destination Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 088abaae-55cc-5300-a18a-79a344d8d8e2
+		summarizeBy: none
+		sourceColumn: [Destination Sort]
+
+	partition 'Lead Flow Link' = calculated
+		mode: import
+		source =
+				VAR _ch = FILTER(
+				    ALL(Dim_Channel[Channel], Dim_Channel[Channel Sort], Dim_Channel[Channel Group], Dim_Channel[Channel Group Sort]),
+				    LEN(Dim_Channel[Channel Group]) > 0 && Dim_Channel[Channel Group] <> "Unattributed")
+				VAR _s1 = SELECTCOLUMNS(
+				    CROSSJOIN(_ch, DATATABLE("@d", STRING, "@ds", INTEGER, {{"Opportunities", 1}, {"No opportunity yet", 2}})),
+				    "Source", Dim_Channel[Channel], "Source Sort", 1000 + Dim_Channel[Channel Group Sort] * 100 + Dim_Channel[Channel Sort],
+				    "Destination", [@d], "Destination Sort", [@ds],
+				    "Stage", 1)
+				VAR _s2 = SELECTCOLUMNS(
+				    DATATABLE("@d", STRING, "@ds", INTEGER, {{"Closed-Won", 3}, {"Closed-Lost", 4}, {"Still open", 5}}),
+				    "Source", "Opportunities", "Source Sort", 99990,
+				    "Destination", [@d], "Destination Sort", [@ds],
+				    "Stage", 2)
+				VAR _s3 = ROW("Source", "No opportunity yet", "Source Sort", 99991, "Destination", " ", "Destination Sort", 6, "Stage", 3)
+				RETURN UNION(_s1, _s2, _s3)
+

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b4000000000000000117",
   "position": {
-    "x": 196,
+    "x": 190,
     "y": 730,
     "z": 3000,
     "height": 70,
-    "width": 318,
+    "width": 230,
     "tabOrder": 3000
   },
   "visual": {
@@ -48,7 +48,7 @@
             "numericStart": {
               "expr": {
                 "Literal": {
-                  "Value": "7D"
+                  "Value": "10D"
                 }
               }
             }
@@ -63,7 +63,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "p",
+                    "Name": "s",
                     "Entity": "Share Webinars",
                     "Type": 0
                   }
@@ -77,7 +77,7 @@
                           "Column": {
                             "Expression": {
                               "SourceRef": {
-                                "Source": "p"
+                                "Source": "s"
                               }
                             },
                             "Property": "Share Webinars"
@@ -85,7 +85,7 @@
                         },
                         "Right": {
                           "Literal": {
-                            "Value": "7L"
+                            "Value": "10D"
                           }
                         }
                       }
@@ -321,6 +321,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "What-if Share Webinars",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

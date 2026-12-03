@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b4000000000000000111",
   "position": {
-    "x": 196,
+    "x": 190,
     "y": 502,
     "z": 9000,
     "height": 70,
-    "width": 318,
+    "width": 230,
     "tabOrder": 9000
   },
   "visual": {
@@ -38,17 +38,17 @@
       "data": [
         {
           "properties": {
+            "numericStart": {
+              "expr": {
+                "Literal": {
+                  "Value": "32D"
+                }
+              }
+            },
             "mode": {
               "expr": {
                 "Literal": {
                   "Value": "'Single'"
-                }
-              }
-            },
-            "numericStart": {
-              "expr": {
-                "Literal": {
-                  "Value": "27D"
                 }
               }
             }
@@ -63,7 +63,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "p",
+                    "Name": "s",
                     "Entity": "Share Trade Shows",
                     "Type": 0
                   }
@@ -77,7 +77,7 @@
                           "Column": {
                             "Expression": {
                               "SourceRef": {
-                                "Source": "p"
+                                "Source": "s"
                               }
                             },
                             "Property": "Share Trade Shows"
@@ -85,7 +85,7 @@
                         },
                         "Right": {
                           "Literal": {
-                            "Value": "27L"
+                            "Value": "32D"
                           }
                         }
                       }
@@ -321,6 +321,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "What-if Share Trade Shows",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

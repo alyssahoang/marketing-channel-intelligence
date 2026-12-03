@@ -3,11 +3,11 @@
   "name": "b5200000000000000222",
   "position": {
     "x": 1712,
-    "y": 940,
-    "z": 58000,
+    "y": 971,
+    "z": 67000,
     "height": 44,
     "width": 178,
-    "tabOrder": 58000
+    "tabOrder": 67000
   },
   "visual": {
     "visualType": "actionButton",

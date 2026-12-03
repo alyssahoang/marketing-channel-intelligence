@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b4000000000000000113",
   "position": {
-    "x": 196,
+    "x": 190,
     "y": 578,
     "z": 7000,
     "height": 70,
-    "width": 318,
+    "width": 230,
     "tabOrder": 7000
   },
   "visual": {
@@ -41,7 +41,7 @@
             "numericStart": {
               "expr": {
                 "Literal": {
-                  "Value": "15D"
+                  "Value": "10D"
                 }
               }
             },
@@ -63,7 +63,7 @@
                 "Version": 2,
                 "From": [
                   {
-                    "Name": "p",
+                    "Name": "s",
                     "Entity": "Share Display",
                     "Type": 0
                   }
@@ -77,7 +77,7 @@
                           "Column": {
                             "Expression": {
                               "SourceRef": {
-                                "Source": "p"
+                                "Source": "s"
                               }
                             },
                             "Property": "Share Display"
@@ -85,7 +85,7 @@
                         },
                         "Right": {
                           "Literal": {
-                            "Value": "15L"
+                            "Value": "10D"
                           }
                         }
                       }
@@ -321,6 +321,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "What-if Share Display",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

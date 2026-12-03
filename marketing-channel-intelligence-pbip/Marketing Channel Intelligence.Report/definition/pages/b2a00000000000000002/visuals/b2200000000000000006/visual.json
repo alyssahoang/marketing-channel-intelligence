@@ -4,10 +4,10 @@
   "position": {
     "x": 22,
     "y": 142,
-    "z": 37000,
+    "z": 16000,
     "height": 26,
     "width": 1150,
-    "tabOrder": 37000
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "image",
@@ -30,7 +30,7 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Page Subtitle SVG"
+                  "Property": "Page Subtitle Attribution SVG"
                 }
               }
             }
@@ -170,7 +170,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Page subtitle: period and comparison'"
+                  "Value": "'Page subtitle: period and comparison and attribution model'"
                 }
               }
             }

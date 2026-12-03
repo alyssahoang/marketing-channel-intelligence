@@ -30,7 +30,7 @@ A Marketing Manager should be able to read a KPI, understand what it says, and k
 | CPL, CPQL, CPM | Lower (CPM: check audience quality as well) |
 | CTR, Qualification Rate, QL-to-Opportunity Rate, Closed-Won Rate | Higher |
 | Pipeline Value, Pipeline per $, Attributed Revenue, Marketing ROI | Higher |
-| Marketing Spend | Neither: judge it by what it returns |
+| Marketing Spend | Lower, when pipeline holds: read it with Pipeline per $ (owner, 3 Dec) |
 
 For benchmarks against an average, word the change for the metric's direction:
 - **Higher-is-better:** "+20% = 20% above the channel average".

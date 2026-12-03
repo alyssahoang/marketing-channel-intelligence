@@ -18,7 +18,7 @@ Unknown keys and invalid values are dropped with a warning shown on the page; th
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from urllib.parse import parse_qs, unquote_plus
+from urllib.parse import parse_qs, quote, unquote_plus
 
 from ask_mci.metrics import ATTRIBUTION_MODELS, CHANNEL_GROUPS, CHANNELS, REGIONS, SEGMENTS
 
@@ -28,6 +28,8 @@ PAGES = {
     "projection": "Investment Projection",
 }
 PAGE_ALIASES = {"1": "overview", "2": "channel", "3": "projection"}
+YEARS = ("2024", "2025", "2026")
+COMPARES = ("YoY", "QoQ", "MoM")
 FILTER_KEYS = {
     "model": ("attribution_model", ATTRIBUTION_MODELS),
     "region": ("region", REGIONS),
@@ -129,13 +131,13 @@ def parse_view(query_string: str) -> ViewContext:
             ctx.warnings.append(f"Unknown page '{page}'; opened Overview Performance.")
     year = _first(params, "year")
     if year:
-        if year in ("2024", "2025", "2026"):
+        if year in YEARS:
             ctx.year = int(year)
         else:
             ctx.warnings.append(f"Unknown year '{year}'; used 2026.")
     compare = _first(params, "compare")
     if compare:
-        hit = _match(compare, ["YoY", "QoQ", "MoM"])
+        hit = _match(compare, list(COMPARES))
         if hit:
             ctx.compare = hit
         else:
@@ -145,3 +147,16 @@ def parse_view(query_string: str) -> ViewContext:
         # parse_qs decodes once; a value encoded twice (ENCODEURL of an encoded string) is decoded again
         parse_filters(unquote_plus(raw) if "%" in raw else raw, ctx)
     return ctx
+
+
+def encode_filters(ctx: ViewContext) -> str:
+    """The `filters` value for a view, encoded as the report's ENCODEURL does ("model:Linear;region:Europe")."""
+    keys = {attr: key for key, (attr, _) in FILTER_KEYS.items()}
+    pairs = {"attribution_model": ctx.attribution_model, **ctx.filters()}
+    return quote(";".join(f"{keys[attr]}:{value}" for attr, value in pairs.items()), safe="")
+
+
+def build_query(ctx: ViewContext) -> str:
+    """The query string the report's Ask button builds for a view: the inverse of parse_view (no new parameters).
+    The /demo page picker uses it for the assistant panel's URL."""
+    return f"page={ctx.page}&year={ctx.year}&compare={ctx.compare}&filters={encode_filters(ctx)}"

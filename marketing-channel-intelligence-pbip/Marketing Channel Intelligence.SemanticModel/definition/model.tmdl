@@ -20,7 +20,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
 
-annotation PBI_QueryOrder = ["Dim_Date","Dim_Channel","Dim_Campaign","Dim_Account","Dim_Attribution Model","Fact_Spend","Fact_Lead","Fact_Opportunity","Fact_Revenue","Fact_Attribution","Fact_Attributed Revenue","Fact_QL Credit","DataFolder","fnReadCsv","Stg Campaign","Stg Lead","Stg Opportunity","Stg Revenue","Stg Attribution","Stg Touch","Source","FabricSqlEndpoint","FabricDatabase"]
+annotation PBI_QueryOrder = ["Dim_Date","Dim_Channel","Dim_Campaign","Dim_Account","Dim_Attribution Model","Fact_Spend","Fact_Lead","Fact_Opportunity","Fact_Revenue","Fact_Attribution","Fact_Attributed Revenue","Fact_QL Credit","Fact_Campaign Day","DataFolder","fnReadCsv","Stg Campaign","Stg Lead","Stg Opportunity","Stg Revenue","Stg Attribution","Stg Touch","Source","FabricSqlEndpoint","FabricDatabase"]
 
 ref table _Measures
 ref table Dim_Date
@@ -51,6 +51,8 @@ ref table 'Cost per Lead Improvement'
 ref table 'Lead Quality'
 ref table 'Map Region'
 ref table 'Paid View'
+ref table 'Fact_Campaign Day'
+ref table 'Lead Flow Link'
 
 ref cultureInfo en-US
 

@@ -1,0 +1,86 @@
+/// Page 2 campaign and channel rates precomputed in gold (dbo.agg_campaign_day, B5j): campaign x day, additive counts on the date each rate filters by. Hidden; read by the 02 Channel rate measures.
+table 'Fact_Campaign Day'
+	isHidden
+	lineageTag: dd917484-c55c-57fe-ad76-e67735fe5de4
+
+	/// Source campaign of the lead or deal
+	column 'Campaign Key'
+		dataType: string
+		isHidden
+		lineageTag: 80c28a91-b6d4-5ba6-91f6-6eb47f0ceb5a
+		summarizeBy: none
+		sourceColumn: Campaign Key
+
+	/// Day the counts fall on: created date (leads), qualified date + 60 days (eligible and converted qualified leads), close date (closed and won deals)
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: a7cd8154-eac8-57ff-a19d-9a934af272b8
+		summarizeBy: none
+		sourceColumn: Date
+
+	/// Leads created that day, all sources
+	column Leads
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 9c7afc52-628a-5c18-a67b-4ce61819877c
+		summarizeBy: none
+		sourceColumn: Leads
+
+	/// Leads created that day that Sales qualified (at any later date)
+	column 'Leads Qualified'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ccfbdc66-fc96-5cc4-bdf0-3ce4a24c881f
+		summarizeBy: none
+		sourceColumn: Leads Qualified
+
+	/// Qualified leads whose 60-day conversion window closes that day
+	column 'Eligible QLs'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 8c074172-c655-5f1e-8c54-6c5f28be0831
+		summarizeBy: none
+		sourceColumn: Eligible QLs
+
+	/// Eligible qualified leads whose opportunity was created within 60 days
+	column 'Converted QLs'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a5877c59-2081-5876-84e6-954884b5e90a
+		summarizeBy: none
+		sourceColumn: Converted QLs
+
+	/// Marketing-sourced opportunities closed that day (won or lost)
+	column 'Closed Deals'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: f2933393-62f7-5ec6-815c-f8679d12c94e
+		summarizeBy: none
+		sourceColumn: Closed Deals
+
+	/// Marketing-sourced opportunities won that day
+	column 'Won Deals'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a0aef789-41b4-5590-90ef-4fb1c2bb03da
+		summarizeBy: none
+		sourceColumn: Won Deals
+
+	partition 'Fact_Campaign Day' = m
+		mode: import
+		source =
+				let
+				    Source = fnReadCsv("agg_campaign_day.csv"),
+				    #"Changed types" = Table.TransformColumnTypes(Source, {{"date", type date}, {"leads", Int64.Type}, {"leads_qualified", Int64.Type}, {"eligible_qls", Int64.Type}, {"converted_qls", Int64.Type}, {"closed_deals", Int64.Type}, {"won_deals", Int64.Type}}, "en-US"),
+				    #"Renamed columns" = Table.RenameColumns(#"Changed types", {{"campaign_id", "Campaign Key"}, {"date", "Date"}, {"leads", "Leads"}, {"leads_qualified", "Leads Qualified"}, {"eligible_qls", "Eligible QLs"}, {"converted_qls", "Converted QLs"}, {"closed_deals", "Closed Deals"}, {"won_deals", "Won Deals"}})
+				in
+				    #"Renamed columns"
+

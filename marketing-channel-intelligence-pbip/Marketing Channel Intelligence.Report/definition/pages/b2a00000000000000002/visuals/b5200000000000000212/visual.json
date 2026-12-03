@@ -3,11 +3,11 @@
   "name": "b5200000000000000212",
   "position": {
     "x": 1518,
-    "y": 453,
-    "z": 50000,
+    "y": 508,
+    "z": 59000,
     "height": 48,
     "width": 372,
-    "tabOrder": 50000
+    "tabOrder": 59000
   },
   "visual": {
     "visualType": "slicer",
@@ -59,13 +59,6 @@
               }
             },
             "singleSelect": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "strictSingleSelect": {
               "expr": {
                 "Literal": {
                   "Value": "false"

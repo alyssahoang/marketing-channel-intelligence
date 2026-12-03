@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b4000000000000000121",
   "position": {
-    "x": 38,
+    "x": 262,
     "y": 843,
     "z": 10000,
     "height": 70,
-    "width": 608,
+    "width": 384,
     "tabOrder": 10000
   },
   "visual": {
@@ -38,17 +38,17 @@
       "data": [
         {
           "properties": {
-            "mode": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Single'"
-                }
-              }
-            },
             "numericStart": {
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            },
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Single'"
                 }
               }
             }
@@ -321,6 +321,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "What-if Cost per Lead Improvement",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

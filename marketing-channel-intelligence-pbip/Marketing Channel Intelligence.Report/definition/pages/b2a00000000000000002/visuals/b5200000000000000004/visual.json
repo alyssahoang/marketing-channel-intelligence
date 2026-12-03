@@ -1,74 +1,35 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "b5300000000000000003",
+  "name": "b5200000000000000004",
   "position": {
-    "x": 1390,
-    "y": 56,
-    "z": 31000,
-    "height": 32,
-    "width": 96,
-    "tabOrder": 31000
+    "x": 1398,
+    "y": 10,
+    "z": 17000,
+    "height": 36,
+    "width": 500,
+    "tabOrder": 17000
   },
   "visual": {
-    "visualType": "card",
-    "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Attribution Tooltip Host"
-                }
-              },
-              "queryRef": "_Measures.Attribution Tooltip Host",
-              "nativeQueryRef": "Attribution Tooltip Host",
-              "displayName": "Attribution"
-            }
-          ]
-        }
-      }
-    },
+    "visualType": "textbox",
     "objects": {
-      "labels": [
+      "general": [
         {
           "properties": {
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#0A1F52'"
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Marketing Channel Intelligence",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "14pt",
+                      "color": "#ffffff"
                     }
                   }
-                }
+                ],
+                "horizontalTextAlignment": "right"
               }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "8D"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "categoryLabels": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
+            ]
           }
         }
       ]
@@ -173,40 +134,26 @@
           }
         }
       ],
-      "general": [
-        {
-          "properties": {
-            "altText": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Attribution model: what each choice means'"
-                }
-              }
-            }
-          }
-        }
-      ],
       "visualTooltip": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
-            },
-            "type": {
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Canvas'"
-                }
-              }
-            },
-            "section": {
-              "expr": {
-                "Literal": {
-                  "Value": "'b5a00000000000000001'"
+                  "Value": "'Marketing Channel Intelligence'"
                 }
               }
             }

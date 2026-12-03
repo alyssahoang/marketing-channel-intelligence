@@ -9,8 +9,12 @@ Vercel (vercel/api/index.py): the same Handler, wired by configure_handler(); th
 
 GET  /            the page for the view in the query string, with the guided questions the executor can answer,
                   grouped by topic (short labels; the full question is sent), and the Top 3 highlights loaded
+GET  /?compact=1  the same page for a narrow panel: no big header, tighter spacing (the /demo page frames it)
+GET  /demo        the live Power BI report (Publish to web, left) beside the assistant (an iframe of /?compact=1,
+                  right), with a page picker that sets the assistant's view through the URL contract. It makes no
+                  model call itself; the framed page loads the highlights as / does. /k/<code>/demo with a code
 GET  /k/<code>/   the same page when an access code is set (ASK_MCI_ACCESS_CODE); ?code=<code> also works
-GET  /health      {"status": "ok", ...} for the platform's health check and the smoke test
+GET  /health     {"status": "ok", ...} for the platform's health check and the smoke test
 POST /api/ask     {"question": "...", "view": "<the page's query string>"} -> {"data": answer, "error": ...};
                   data adds "chart" (ranked bars from a sliced tool result), "numbers" and "steps" (B8u)
                   {"mode": "highlights", "view": "...", "refresh": false} -> {"data": {"kind": "highlights",
@@ -22,10 +26,12 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html
 import json
 import os
 import sys
 import traceback
+from dataclasses import replace
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -44,7 +50,8 @@ from ask_mci.highlights import HIGHLIGHTS_QUESTION  # noqa: E402
 from ask_mci.highlights import page_data as highlights_page_data  # noqa: E402
 from ask_mci.hl_cache import HighlightsCache, view_key  # noqa: E402
 from ask_mci.knowledge import load_knowledge  # noqa: E402
-from ask_mci.url_contract import parse_view  # noqa: E402
+from ask_mci.metrics import ATTRIBUTION_MODELS  # noqa: E402
+from ask_mci.url_contract import COMPARES, PAGES, YEARS, ViewContext, build_query, encode_filters, parse_view  # noqa: E402
 
 MAX_BODY = 20_000
 SAVED_DATA_BANNER = (
@@ -56,12 +63,21 @@ LIVE_BANNER = "Live report data: answers read the published Power BI report."
 SAVED_DATA_BADGE = "Saved data"
 LIVE_BADGE = "Live report data"
 ACCESS_COOKIE = "ask_access"
-# The page uses one inline <style> and one inline <script>; everything else is same-origin.
+# The page uses one inline <style> and one inline <script>; everything else is same-origin. Only this site's own
+# /demo page may frame it (frame-ancestors 'self', with X-Frame-Options SAMEORIGIN for older browsers).
 CSP = (
     "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; "
-    "frame-ancestors 'none'"
+    "frame-ancestors 'self'"
 )
+# /demo frames the Publish to web report (Fabric may hand over to app.powerbi.com) and this site's own page.
+DEMO_CSP = CSP + "; frame-src https://app.fabric.microsoft.com https://app.powerbi.com 'self'"
+REPORT_URL = (
+    "https://app.fabric.microsoft.com/view?r=eyJrIjoiN2Y3ZDY2ZjEtZmM3MS00NGYzLTkwOGUtOTZiYjJjNGZiNmM0IiwidCI6"
+    "IjYwNGJiNDE0LTgyYmItNDk5ZS1iMWRkLWNmYTNiYWZkM2E1YyIsImMiOjEwfQ%3D%3D"
+)
+DEMO_PAGE_LABELS = {"overview": "Overview", "channel": "Channel & Campaign", "projection": "Investment Projection"}
+DEMO_HINT = "The assistant reads the same data as the report. Pick the page you're looking at."
 NO_ACCESS_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Insights Assistant</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body style="font-family:Segoe UI,system-ui,sans-serif;margin:40px;color:#0B152E">
@@ -160,9 +176,33 @@ PAGE = """<!doctype html>
  .bad{color:#F2660A}
  .neutral{color:#59688C}
  .hsent{font-size:14px;margin-top:8px;color:#0B152E}
+ .hright{display:flex;align-items:center;gap:14px}
+ .hlink{color:#fff;font-size:13px;text-decoration:underline;text-underline-offset:3px;opacity:.9}
+ .hlink:hover{opacity:1}
+ body.compact{font-size:14px}
+ body.compact header{display:none}
+ body.compact main{margin:10px auto;padding:0 10px}
+ body.compact .card{padding:12px 14px;margin-bottom:10px}
+ body.compact h2{margin:14px 0 8px}
+ body.compact .hlhead h2{font-size:13px}
+ body.compact .hlnote{display:none}
+ body.compact .hl{grid-template-columns:1fr;gap:8px;margin-top:8px}
+ body.compact .hcard{padding:9px 12px}
+ body.compact .hvalue{font-size:22px;margin:2px 0 0}
+ body.compact .hsent{font-size:13px;margin-top:4px}
+ body.compact form{gap:6px}
+ body.compact input{padding:9px 11px}
+ body.compact button.ask{padding:0 14px}
+ body.compact .topics,body.compact .topic.wide .qlist,body.compact .cols{grid-template-columns:1fr}
+ body.compact .topics{gap:10px}
+ body.compact .topic{padding:12px 14px}
+ body.compact .qbtn{padding:7px 4px;font-size:13px}
+ body.compact .kfig{font-size:28px}
+ body.compact .khead{font-size:16px}
+ body.compact .bar{grid-template-columns:118px 1fr 64px}
 </style></head>
-<body>
-<header><div class="hrow"><h1>Insights Assistant</h1><button type="button" class="badge" id="badge"></button></div>
+<body class="__BODYCLASS__">
+<header><div class="hrow"><h1>Insights Assistant</h1><div class="hright"><a class="hlink" id="demolink" href="/demo">Report + assistant</a><button type="button" class="badge" id="badge"></button></div></div>
  <div class="tags" id="view"></div></header>
 <main>
  <div class="card warn" id="warnings" hidden></div>
@@ -192,6 +232,7 @@ const vh=document.getElementById('view'); tags.forEach(t=>vh.appendChild(el('spa
 if(VIEW.warnings.length){const w=document.getElementById('warnings'); w.hidden=false; VIEW.warnings.forEach(t=>w.appendChild(el('div','',t)));}
 const badge=document.getElementById('badge'); badge.textContent=BADGE; badge.title=BANNER; badge.setAttribute('aria-label', BADGE+'. '+BANNER);
 if(LIVE) badge.classList.add('live');
+if(QS) document.getElementById('demolink').href='/demo?'+QS;
 const tp=document.getElementById('topics');
 TOPICS.forEach((t,i)=>{const c=el('div','topic'+(t.questions.length>3 && i===TOPICS.length-1?' wide':'')); c.appendChild(el('h3','',t.title)); c.appendChild(el('div','sub',t.sub));
   const ql=el('div','qlist'); t.questions.forEach(q=>{const b=el('button','qbtn',q.label); b.type='button'; if(q.label!==q.text) b.title=q.text; b.onclick=()=>ask(q.text); ql.appendChild(b);}); c.appendChild(ql); tp.appendChild(c);});
@@ -280,6 +321,93 @@ async function ask(q){
 loadHighlights(false);
 </script></body></html>"""
 
+# The combined demo page: a Power BI report can't host an outside web app on its canvas, so this site hosts the
+# report instead. The report frame is cross-origin, so the assistant can't read its filters; the picker sets the
+# assistant's view through the URL contract instead. This page calls no API: the framed / loads the highlights.
+DEMO_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Marketing Channel Intelligence: report + Insights Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+ *{box-sizing:border-box}
+ html,body{height:100%}
+ body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#F3F5FA;color:#0B152E;font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+ .top{flex:none;height:44px;background:#0B1F4D;color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px}
+ .top h1{margin:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .top h1 span{font-weight:400;opacity:.8}
+ .top .right{margin-left:auto;display:flex;align-items:center;gap:14px;flex:none}
+ .top a{color:#fff;font-size:13px;text-underline-offset:3px;opacity:.9}
+ .badge{font-size:12px;padding:3px 10px;border-radius:10px;background:#fff;color:#0B1F4D;font-weight:600;cursor:help;border:0}
+ .badge.live{background:#0E8AA0;color:#fff}
+ .split{flex:1;display:flex;min-height:0}
+ .report{flex:1 1 auto;min-width:0;background:#E9EDF5;border-right:1px solid #D5DDEF}
+ .panel{flex:0 0 clamp(340px,26%,420px);min-width:0;display:flex;flex-direction:column}
+ iframe{display:block;width:100%;height:100%;border:0}
+ .panel iframe{flex:1;height:auto;min-height:0}
+ .picker{flex:none;background:#fff;border-bottom:1px solid #E3E9F6;padding:8px 12px 7px}
+ .prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+ .seg{display:inline-flex;border:1px solid #C9D4EE;border-radius:8px;overflow:hidden}
+ .seg button{background:#fff;color:#123A99;border:0;border-left:1px solid #C9D4EE;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+ .seg button:first-child{border-left:0}
+ .seg button:hover{background:#EEF2FB}
+ .seg button[aria-pressed="true"]{background:#123A99;color:#fff}
+ .prow label{font-size:12px;color:#59688C;display:inline-flex;align-items:center;gap:4px}
+ select{font:inherit;font-size:13px;color:#0B152E;border:1px solid #C9D4EE;border-radius:6px;padding:3px 4px;background:#fff}
+ .hint{font-size:12px;color:#59688C;margin-top:6px}
+ @media(max-width:1099px){
+  body{overflow:auto;height:auto}
+  .split{flex-direction:column}
+  .report{flex:none;height:72vh;border-right:0;border-bottom:1px solid #D5DDEF}
+  .panel{flex:none;height:92vh}
+ }
+</style></head>
+<body>
+<header class="top"><h1>Marketing Channel Intelligence <span>&middot; report + Insights Assistant</span></h1>
+ <div class="right"><a id="only" href="__ONLY_HREF__">Assistant only</a><button type="button" class="badge__LIVECLASS__" title="__BANNER__" aria-label="__BADGE__. __BANNER__">__BADGE__</button></div></header>
+<div class="split">
+ <section class="report"><iframe title="Marketing Channel Intelligence report" src="__REPORT_URL__" allowFullScreen="true"></iframe></section>
+ <section class="panel">
+  <div class="picker">
+   <div class="prow"><div class="seg" id="pages" role="group" aria-label="Report page"></div>
+    <label>Year <select id="year"></select></label><label>Compare <select id="compare"></select></label><label>Attribution <select id="model"></select></label></div>
+   <div class="hint">__HINT__</div>
+  </div>
+  <iframe id="ask" title="Insights Assistant" src="__ASK_SRC__"></iframe>
+ </section>
+</div>
+<script>
+const P = __PICKER__;
+const s = Object.assign({}, P.state);
+function query(){ return 'page='+s.page+'&year='+s.year+'&compare='+s.compare+'&filters='+P.filters[s.model]; }
+const ask=document.getElementById('ask'), only=document.getElementById('only'), pages=document.getElementById('pages');
+let timer=null;
+function apply(){
+  clearTimeout(timer);
+  timer=setTimeout(()=>{ const q=query(); ask.src='/?compact=1&'+q; only.href='/?'+q; history.replaceState(null,'',location.pathname+'?'+q); }, 400);
+}
+function paint(){ pages.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.page===s.page))); }
+P.pages.forEach(([key,label])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.dataset.page=key;
+  b.onclick=()=>{ if(s.page===key) return; s.page=key; paint(); apply(); }; pages.appendChild(b); });
+paint();
+[['year',P.years],['compare',P.compares],['model',P.models]].forEach(([id,opts])=>{
+  const sel=document.getElementById(id);
+  opts.forEach(o=>{ const op=document.createElement('option'); op.value=o; op.textContent=o; sel.appendChild(op); });
+  sel.value=s[id]; sel.onchange=()=>{ s[id]=sel.value; apply(); };
+});
+</script></body></html>"""
+
+
+def demo_picker(view: ViewContext) -> dict:
+    """The /demo picker: its options and start state, from the URL contract. `filters` holds the encoded value for
+    each attribution model (other filters from the /demo URL kept), so the page only joins contract values."""
+    return {
+        "pages": [[key, DEMO_PAGE_LABELS[key]] for key in PAGES],
+        "years": list(YEARS),
+        "compares": list(COMPARES),
+        "models": list(ATTRIBUTION_MODELS),
+        "filters": {m: encode_filters(replace(view, attribution_model=m)) for m in ATTRIBUTION_MODELS},
+        "state": {"page": view.page, "year": str(view.year), "compare": view.compare, "model": view.attribution_model},
+    }
+
 
 def is_live(executor: Executor) -> bool:
     """True when answers read the published model (a fallback to the saved data reads as not live)."""
@@ -349,17 +477,17 @@ class Handler(BaseHTTPRequestHandler):
         return banner_text(self.executor)
 
     # -- responses ----------------------------------------------------------------------------------
-    def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None) -> None:
+    def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None, csp: str = CSP) -> None:
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")  # /demo frames / on the same origin; no other site may
         self.send_header("Referrer-Policy", "no-referrer")  # the access code never leaves in a Referer
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        self.send_header("Content-Security-Policy", CSP)
+        self.send_header("Content-Security-Policy", csp)
         if self.cfg.hosted:
             self.send_header("Strict-Transport-Security", "max-age=31536000")
         for k, v in (extra or {}).items():
@@ -437,7 +565,7 @@ class Handler(BaseHTTPRequestHandler):
             code, _, rest = path[3:].partition("/")
             path = "/" + rest
         code = code or (parse_qs(query).get("code") or [""])[0]
-        if path not in ("/", "/index.html"):
+        if path not in ("/", "/index.html", "/demo", "/demo/"):
             self._send(404, b"not found", "text/plain")
             return
         extra = None
@@ -457,8 +585,24 @@ class Handler(BaseHTTPRequestHandler):
             return json.dumps(obj).replace("<", "\\u003c")
 
         live = is_live(self.executor)
+        if path.startswith("/demo"):
+            q = build_query(view)
+            page = (
+                DEMO_PAGE.replace("__PICKER__", js(demo_picker(view)))
+                .replace("__REPORT_URL__", html.escape(REPORT_URL))
+                .replace("__ASK_SRC__", html.escape("/?compact=1&" + q))
+                .replace("__ONLY_HREF__", html.escape("/?" + q))
+                .replace("__HINT__", html.escape(DEMO_HINT))
+                .replace("__LIVECLASS__", " live" if live else "")
+                .replace("__BANNER__", html.escape(self.banner))
+                .replace("__BADGE__", html.escape(badge_text(self.executor)))
+            )
+            self._send(200, page.encode("utf-8"), "text/html; charset=utf-8", extra, csp=DEMO_CSP)
+            return
+        compact = (parse_qs(query).get("compact") or [""])[0] == "1"
         page = (
-            PAGE.replace("__VIEW__", js(view.as_dict()))
+            PAGE.replace("__BODYCLASS__", "compact" if compact else "")
+            .replace("__VIEW__", js(view.as_dict()))
             .replace("__QS__", js(query))
             .replace("__TOPICS__", js(by_topic(live=live)))
             .replace("__BANNER__", js(self.banner))

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b4000000000000000122",
   "position": {
-    "x": 38,
+    "x": 262,
     "y": 909,
     "z": 11000,
     "height": 70,
-    "width": 608,
+    "width": 384,
     "tabOrder": 11000
   },
   "visual": {
@@ -85,7 +85,7 @@
                         },
                         "Right": {
                           "Literal": {
-                            "Value": "0D"
+                            "Value": "0L"
                           }
                         }
                       }
@@ -321,6 +321,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "What-if Lead Quality",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }
