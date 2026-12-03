@@ -7,7 +7,7 @@
 > - **Marketing ROI is 7.3x,** down 0.3x on last year (7.6x).
 > - **Fewer qualified leads become opportunities:** QL-to-Opportunity Rate 40.2%, down 2.4 points on last year.
 
-![Walkthrough of the Power BI report](docs/images/walkthrough.gif)
+![Overview Performance page of the Power BI report](docs/images/report_page1_overview.png)
 
 **[View the live report](https://app.fabric.microsoft.com/view?r=eyJrIjoiN2Y3ZDY2ZjEtZmM3MS00NGYzLTkwOGUtOTZiYjJjNGZiNmM0IiwidCI6IjYwNGJiNDE0LTgyYmItNDk5ZS1iMWRkLWNmYTNiYWZkM2E1YyIsImMiOjEwfQ%3D%3D)** · **[Ask the Insights Assistant](https://mci-ask.vercel.app)** · **[KPI dictionary (Excel)](docs/kpi_dictionary.xlsx)**
 
